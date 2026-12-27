@@ -3,84 +3,130 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Maro Events</title>
+<title>Martova Events</title>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cormorant+Garamond:wght@500;700&family=Dancing+Script:wght@600&display=swap" rel="stylesheet">
 <style>
-:root{--bg1:#0b3d2e;--bg2:#06261c;--card:#145a43;--gold:#e8b923;--gold2:#ffd95a}
-body{font-family:system-ui,sans-serif;background:linear-gradient(180deg,var(--bg1),var(--bg2));color:#fff;margin:0;min-height:100vh;display:flex;justify-content:center;align-items:flex-start;padding:20px;overflow-x:hidden}
+:root{--bg1:#0b3d2e;--bg2:#06261c;--card:#145a43;--gold:#e8b923;--gold2:#ffd95a;--ink:#fff}
+*{box-sizing:border-box}
+body{font-family:system-ui,sans-serif;background:linear-gradient(180deg,var(--bg1),var(--bg2));color:var(--ink);margin:0;min-height:100vh;display:flex;justify-content:center;align-items:flex-start;padding:20px;overflow-x:hidden}
 .wrap{width:100%;max-width:480px;position:relative;z-index:2}
 .brand{text-align:center;letter-spacing:3px;font-weight:700;color:var(--gold2);font-size:14px;margin:6px 0}
 .box{background:var(--card);padding:24px;border-radius:20px;box-shadow:0 14px 40px rgba(0,0,0,.45);border:1.5px solid var(--gold)}
 h2{margin:8px 0 4px}
-input,textarea,button,select{width:100%;box-sizing:border-box;padding:12px;font-size:16px;border:none;border-radius:10px;margin-top:10px;font-family:inherit}
+input,textarea,button,select{width:100%;padding:12px;font-size:16px;border:none;border-radius:10px;margin-top:10px;font-family:inherit}
 input[type=file]{background:#fff;color:#000}
 button{background:linear-gradient(135deg,var(--gold),var(--gold2));color:#2b1d00;font-weight:700;cursor:pointer}
-button.link{background:none;color:var(--gold2);text-decoration:underline;font-weight:400;font-size:15px}
+button.link{background:none;color:var(--gold2);text-decoration:underline;font-weight:400;font-size:15px;width:auto}
 label{display:block;margin-top:14px;font-weight:700}
-.out{white-space:pre-wrap;line-height:1.9;word-break:break-word}
+.out{white-space:pre-wrap;line-height:2;word-break:break-word;font-family:'Amiri',serif;font-size:21px}
 .err{color:#ffd0d0;text-align:center;min-height:24px}
-img.pic{max-width:100%;border-radius:14px;margin-top:18px;display:block}
+.gallery{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.gallery figure{margin:0;background:rgba(255,255,255,.1);border-radius:12px;padding:6px;text-align:center}
+.gallery img{width:100%;border-radius:8px;display:block}
+.gallery figcaption{font-size:13px;padding:6px 2px;opacity:.9}
 #sp{margin-top:16px;border-radius:12px;overflow:hidden}
 #sp iframe{width:100%;border:0}
-.tree{display:block;margin:0 auto 6px;width:130px;filter:drop-shadow(0 0 10px rgba(255,217,90,.45))}
-.star{animation:twinkle 1.6s ease-in-out infinite alternate;transform-origin:center}
-@keyframes twinkle{from{opacity:.7}to{opacity:1}}
-.bulb{animation:twinkle 1.2s ease-in-out infinite alternate}
-.bulb:nth-child(2n){animation-delay:.4s}
-.bulb:nth-child(3n){animation-delay:.8s}
-.micbtn{width:96px;height:96px;border-radius:50%;margin:20px auto 6px;display:flex;align-items:center;justify-content:center;padding:0;box-shadow:0 0 0 0 rgba(255,217,90,.6)}
+.micbtn{width:96px;height:96px;border-radius:50%;margin:20px auto 6px;display:flex;align-items:center;justify-content:center;padding:0}
 .micbtn.on{animation:pulse 1.2s infinite}
 @keyframes pulse{70%{box-shadow:0 0 0 22px rgba(255,217,90,0)}100%{box-shadow:0 0 0 0 rgba(255,217,90,0)}}
-.snow{position:fixed;top:-20px;color:#fff;opacity:.75;pointer-events:none;z-index:1;animation:fall linear infinite}
-@keyframes fall{to{transform:translateY(110vh)}}
+.fall{position:fixed;top:-40px;pointer-events:none;z-index:1;animation:fall linear infinite;opacity:.9}
+@keyframes fall{to{transform:translateY(112vh) rotate(360deg)}}
+.counter{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px;text-align:center}
+.counter div{background:rgba(255,255,255,.14);border-radius:12px;padding:10px 2px}
+.counter b{display:block;font-size:24px;font-family:'Cormorant Garamond',serif}
+.counter span{font-size:12px;opacity:.85}
+.sect{margin-top:22px;text-align:center;color:var(--gold2);font-family:'Dancing Script',cursive;font-size:26px}
+.more{margin-top:20px}
+.tiktok{margin-top:16px;display:flex;justify-content:center}
+.cd{text-align:center;margin-top:12px;font-size:15px;opacity:.9}
+.reveal{opacity:0;transform:translateY(34px);transition:opacity 1s ease,transform 1s ease}
+.reveal.in{opacity:1;transform:none}
+
+/* غلاف الفتح: شاشة كاملة بتنزل لما الكلمة تتظبط */
+#cover{position:fixed;inset:0;z-index:50;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;transition:transform 2.4s cubic-bezier(.65,.05,.3,1)}
+#cover.gone{transform:translateY(-105vh);pointer-events:none}
+#cover .ctitle{position:relative;z-index:5;text-align:center;text-shadow:0 4px 20px rgba(0,0,0,.5)}
+#cover .ctitle h1{margin:0;font-size:40px}
+#cover .ctitle p{margin:8px 0 0;opacity:.9}
+#cover .cinput{position:relative;z-index:5;width:min(340px,86vw);margin-top:24px}
+#cover .cinput input{text-align:center;background:rgba(255,255,255,.92);color:#222}
+#cover .cinput .cerr{min-height:22px;text-align:center;color:#ffd0d0;margin-top:6px}
+#cover .cmic{position:relative;z-index:5}
+
+/* أشكال الغلاف */
+.pine{position:absolute;bottom:-10px;width:120px;height:170px;opacity:.95;filter:drop-shadow(0 0 12px rgba(255,255,255,.25))}
+.lights{position:absolute;top:0;left:0;right:0;height:46px;display:flex;justify-content:space-around;z-index:4}
+.lights i{width:12px;height:12px;border-radius:50%;margin-top:18px;animation:twinkle 1.3s ease-in-out infinite alternate}
+@keyframes twinkle{from{opacity:.3;transform:scale(.8)}to{opacity:1;transform:scale(1.25)}}
+.sway{transform-origin:top center;animation:sway 3.6s ease-in-out infinite alternate}
+@keyframes sway{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}
+.glow{animation:glow 2.2s ease-in-out infinite alternate}
+@keyframes glow{from{filter:drop-shadow(0 0 6px #ffcf5a)}to{filter:drop-shadow(0 0 22px #ffcf5a)}}
+.floaty{position:absolute;animation:floaty 6s ease-in-out infinite alternate}
+@keyframes floaty{from{transform:translateY(0)}to{transform:translateY(-26px)}}
+.waves{position:absolute;left:0;width:200%;height:90px;animation:slide 8s linear infinite}
+.waves.w2{opacity:.55;animation-duration:13s;animation-direction:reverse}
+@keyframes slide{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 </style>
 </head>
 <body>
 <div class="wrap">
 <div class="brand">MARTOVA EVENTS</div>
 <div class="box">
-<div id="deco"></div>
 <div id="app"></div>
 </div>
 </div>
+<div id="cover" style="display:none"></div>
 <script src="https://open.spotify.com/embed/iframe-api/v1" async></script>
 <script>
 const enc = new TextEncoder(), dec = new TextDecoder();
 const app = document.getElementById("app");
-const deco = document.getElementById("deco");
+const cover = document.getElementById("cover");
 
 let spotifyApi = null;
 window.onSpotifyIframeApiReady = api => { spotifyApi = api; };
 
 const THEMES = {
-  xmas:{name:"كريسماس",bg1:"#0b3d2e",bg2:"#06261c",card:"#145a43",gold:"#e8b923",gold2:"#ffd95a",snow:"❄",title:"Merry Christmas"},
-  newyear:{name:"رأس السنة",bg1:"#14123a",bg2:"#07061f",card:"#25226b",gold:"#d9b64a",gold2:"#fff0a8",snow:"✦",title:"Happy New Year"},
-  birthday:{name:"عيد ميلاد",bg1:"#3a1456",bg2:"#1c0830",card:"#5a2a85",gold:"#ff9ec7",gold2:"#ffd0e6",snow:"✦",title:"Happy Birthday"},
-  love:{name:"عيد حب",bg1:"#4a0d1f",bg2:"#260610",card:"#7a1a35",gold:"#ff7a95",gold2:"#ffc0cc",snow:"♥",title:"Happy Valentine"},
-  general:{name:"مناسبة عامة",bg1:"#0f2a3d",bg2:"#06141f",card:"#1b4a6b",gold:"#e8b923",gold2:"#ffd95a",snow:"✦",title:"A Surprise For You"}
+  sorry:{name:"سامحيني",bg1:"#f7d6e0",bg2:"#e9a9c0",card:"#fff3f6",gold:"#a3122d",gold2:"#7a0c20",ink:"#4a0d1f",fall:["🌸","💗","🌷","💮","🤍"],title:"سامحيني",sub:"في كلمة سرية بتفتح الرسالة",cdKind:"since",cdLabel:"سوا من",cover:"linear-gradient(180deg,#f7d6e0,#e08fae)"},
+  xmas:{name:"كريسماس",bg1:"#0b3d2e",bg2:"#06261c",card:"#145a43",gold:"#e8b923",gold2:"#ffd95a",ink:"#fff",fall:["❄","🎄","🔔","🎁","⭐"],title:"Merry Christmas",sub:"قول الكلمة السرية وافتح الهدية",cdKind:"until",cdLabel:"باقي على الكريسماس",cover:"linear-gradient(180deg,#07271d,#0d5a3f 70%,#0a3a2a)"},
+  newyear:{name:"رأس السنة",bg1:"#0b3d2e",bg2:"#06261c",card:"#145a43",gold:"#e8b923",gold2:"#ffd95a",ink:"#fff",fall:["❄","🎄","🔔","🎁","✨","🎆"],title:"Happy New Year",sub:"قول الكلمة السرية وافتح الهدية",cdKind:"until",cdLabel:"باقي على السنة الجديدة",cover:"linear-gradient(180deg,#07271d,#0d5a3f 70%,#0a3a2a)"},
+  birthday:{name:"عيد ميلاد",bg1:"#3a1456",bg2:"#1c0830",card:"#5a2a85",gold:"#ff9ec7",gold2:"#ffd0e6",ink:"#fff",fall:["🎂","🎈","🎁","🎉","🧁"],title:"Happy Birthday",sub:"في مفاجأة مستنياك",cdKind:"until",cdLabel:"باقي على عيد الميلاد",cover:"linear-gradient(180deg,#4b1c72,#c0488f)"},
+  love:{name:"عيد حب",bg1:"#4a0d1f",bg2:"#260610",card:"#7a1a35",gold:"#ff7a95",gold2:"#ffc0cc",ink:"#fff",fall:["❤","💕","🌹","💌","💖"],title:"Happy Valentine",sub:"رسالة من القلب",cdKind:"since",cdLabel:"سوا من",cover:"linear-gradient(180deg,#5a0f26,#b02350)"},
+  eid:{name:"عيد سعيد",bg1:"#0d3b4a",bg2:"#061f28",card:"#14586b",gold:"#f2c14e",gold2:"#ffe29a",ink:"#fff",fall:["🌙","⭐","🎈","🍬","🕌"],title:"عيد سعيد",sub:"كل سنة وانت طيب",cdKind:"until",cdLabel:"باقي على العيد",cover:"linear-gradient(180deg,#0d3b4a,#1c8a8f)"},
+  ramadan:{name:"رمضان كريم",bg1:"#1a1347",bg2:"#0a0624",card:"#2d2370",gold:"#f5c542",gold2:"#ffe58a",ink:"#fff",fall:["🌙","✨","🏮","⭐","🕌"],title:"رمضان كريم",sub:"رمضان كريم عليك",cdKind:"until",cdLabel:"باقي على رمضان",cover:"linear-gradient(180deg,#0a0624,#2b1f7a 60%,#14103f)"}
 };
 
-const TREE = `<svg class="tree" viewBox="0 0 120 150" xmlns="http://www.w3.org/2000/svg">
-<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3fbf7f"/><stop offset="1" stop-color="#16784a"/></linearGradient>
-<linearGradient id="s" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3b0"/><stop offset="1" stop-color="#e8b923"/></linearGradient></defs>
-<rect x="54" y="122" width="12" height="20" rx="2" fill="#7a4a21"/>
-<polygon points="60,18 96,62 24,62" fill="url(#g)"/>
-<polygon points="60,44 104,96 16,96" fill="url(#g)"/>
-<polygon points="60,74 112,128 8,128" fill="url(#g)"/>
-<polygon class="star" points="60,2 64,13 76,13 66,20 70,32 60,25 50,32 54,20 44,13 56,13" fill="url(#s)"/>
-<circle class="bulb" cx="52" cy="54" r="3.5" fill="#ff5a5a"/>
-<circle class="bulb" cx="70" cy="46" r="3.5" fill="#ffd95a"/>
-<circle class="bulb" cx="40" cy="88" r="3.5" fill="#5ab8ff"/>
-<circle class="bulb" cx="64" cy="82" r="3.5" fill="#ff5a5a"/>
-<circle class="bulb" cx="86" cy="92" r="3.5" fill="#ffd95a"/>
-<circle class="bulb" cx="30" cy="118" r="3.5" fill="#ffd95a"/>
-<circle class="bulb" cx="58" cy="114" r="3.5" fill="#5ab8ff"/>
-<circle class="bulb" cx="92" cy="120" r="3.5" fill="#ff5a5a"/>
-</svg>`;
+function pine(x,s,delay){
+  return `<svg class="pine" style="left:${x}%;transform:scale(${s});animation:glow 2.4s ${delay}s infinite alternate" viewBox="0 0 120 170"><defs><linearGradient id="pg${x}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4fd18b"/><stop offset="1" stop-color="#146b45"/></linearGradient></defs><rect x="54" y="140" width="12" height="28" fill="#7a4a21"/><polygon points="60,14 96,62 24,62" fill="url(#pg${x})"/><polygon points="60,42 104,100 16,100" fill="url(#pg${x})"/><polygon points="60,76 112,144 8,144" fill="url(#pg${x})"/><polygon points="60,0 65,12 78,12 67,20 71,33 60,25 49,33 53,20 42,12 55,12" fill="#ffe58a"/><circle cx="52" cy="56" r="4" fill="#ff5a5a"/><circle cx="72" cy="90" r="4" fill="#5ab8ff"/><circle cx="40" cy="120" r="4" fill="#ffd95a"/><circle cx="84" cy="128" r="4" fill="#ff5a5a"/></svg>`;
+}
+function lights(){
+  const cols=["#ff5a5a","#ffd95a","#5ab8ff","#7dffb0","#ff9ee0"];
+  let s="";
+  for(let i=0;i<14;i++) s+=`<i style="background:${cols[i%5]};animation-delay:${(i%5)*.25}s"></i>`;
+  return `<div class="lights">${s}</div>`;
+}
+function lantern(x,y,sc,delay){
+  return `<svg class="floaty sway glow" style="left:${x}%;top:${y}px;animation-delay:${delay}s;width:${60*sc}px" viewBox="0 0 60 110"><line x1="30" y1="0" x2="30" y2="18" stroke="#f5c542" stroke-width="2"/><rect x="10" y="18" width="40" height="68" rx="16" fill="#f5c542"/><rect x="18" y="28" width="24" height="48" rx="11" fill="#ff9a3c"/><rect x="22" y="86" width="16" height="12" fill="#d9a233"/></svg>`;
+}
+function crescent(x,y,sc){
+  return `<svg class="floaty glow" style="left:${x}%;top:${y}px;width:${120*sc}px" viewBox="0 0 100 100"><path d="M68 12 A40 40 0 1 0 88 64 A32 32 0 1 1 68 12 Z" fill="#ffe58a"/><polygon points="80,28 83,37 92,37 85,43 88,52 80,47 72,52 75,43 68,37 77,37" fill="#fff3b0"/></svg>`;
+}
+function heart(x,y,sc,delay){
+  return `<svg class="floaty glow" style="left:${x}%;top:${y}px;animation-delay:${delay}s;width:${70*sc}px" viewBox="0 0 100 90"><path d="M50 85 C10 55 0 30 20 14 C35 3 48 12 50 24 C52 12 65 3 80 14 C100 30 90 55 50 85 Z" fill="#ff5a7a"/></svg>`;
+}
+function waveSvg(color,top,cls){
+  return `<svg class="waves ${cls}" style="top:${top}px" viewBox="0 0 1200 90" preserveAspectRatio="none"><path d="M0 45 Q150 0 300 45 T600 45 T900 45 T1200 45 V90 H0Z" fill="${color}"/></svg>`;
+}
 
-const STARS = `<svg class="tree" style="width:90px" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
-<defs><linearGradient id="s2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3b0"/><stop offset="1" stop-color="#e8b923"/></linearGradient></defs>
-<polygon class="star" points="50,6 61,38 95,38 67,58 78,92 50,72 22,92 33,58 5,38 39,38" fill="url(#s2)"/>
-</svg>`;
+const ART = {
+  sorry: () => `<div class="floaty" style="top:12%;left:10%;font-size:54px">🌸</div><div class="floaty" style="top:26%;right:12%;font-size:44px;animation-delay:1s">🌷</div><div class="floaty" style="bottom:14%;left:18%;font-size:50px;animation-delay:2s">💗</div><div style="position:absolute;inset:0;background:radial-gradient(circle at 50% 30%,rgba(255,255,255,.4),transparent 60%)"></div>`,
+  xmas: () => lights() + pine(4,1.1,0) + pine(30,.8,.4) + pine(62,1,.8) + pine(84,.75,1.2),
+  newyear: () => lights() + pine(4,1.1,0) + pine(30,.8,.4) + pine(62,1,.8) + pine(84,.75,1.2),
+  birthday: () => `<div class="floaty" style="top:10%;left:12%;font-size:60px">🎈</div><div class="floaty" style="top:18%;right:14%;font-size:56px;animation-delay:1.2s">🎈</div><div class="floaty" style="bottom:12%;left:22%;font-size:64px;animation-delay:.6s">🎂</div><div class="floaty" style="bottom:20%;right:16%;font-size:50px;animation-delay:1.8s">🎁</div>`,
+  love: () => heart(8,70,1.2,0) + heart(70,110,1,.8) + heart(30,420,1.4,1.4) + heart(78,460,.9,2),
+  eid: () => crescent(60,30,1) + `<div class="floaty" style="top:30%;left:12%;font-size:54px">🎈</div><div class="floaty" style="bottom:18%;right:14%;font-size:50px;animation-delay:1s">🍬</div>` + lantern(10,0,1,0) + lantern(82,0,.8,.7),
+  ramadan: () => crescent(58,40,1.2) + lantern(8,0,1.2,0) + lantern(30,0,.8,.6) + lantern(66,0,1,1.1) + lantern(86,0,.8,1.6) + `<div style="position:absolute;inset:0;background:radial-gradient(circle at 50% 18%,rgba(255,220,120,.28),transparent 55%)"></div>`
+};
 
 const MIC = `<svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#2b1d00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3" fill="#2b1d00"/><path d="M5 11a7 7 0 0 0 14 0"/><line x1="12" y1="18" x2="12" y2="22"/><line x1="8" y1="22" x2="16" y2="22"/></svg>`;
 
@@ -88,18 +134,17 @@ function applyTheme(k){
   const t = THEMES[k] || THEMES.xmas;
   const r = document.documentElement.style;
   r.setProperty("--bg1",t.bg1); r.setProperty("--bg2",t.bg2); r.setProperty("--card",t.card);
-  r.setProperty("--gold",t.gold); r.setProperty("--gold2",t.gold2);
-  document.querySelectorAll(".snow").forEach(e=>e.remove());
-  for(let i=0;i<26;i++){
+  r.setProperty("--gold",t.gold); r.setProperty("--gold2",t.gold2); r.setProperty("--ink",t.ink);
+  document.querySelectorAll(".fall").forEach(e=>e.remove());
+  for(let i=0;i<30;i++){
     const s=document.createElement("div");
-    s.className="snow"; s.textContent=t.snow;
+    s.className="fall"; s.textContent=t.fall[Math.floor(Math.random()*t.fall.length)];
     s.style.left=Math.random()*100+"vw";
-    s.style.fontSize=(10+Math.random()*14)+"px";
+    s.style.fontSize=(14+Math.random()*18)+"px";
     s.style.animationDuration=(7+Math.random()*9)+"s";
     s.style.animationDelay=(-Math.random()*12)+"s";
     document.body.appendChild(s);
   }
-  deco.innerHTML = k==="xmas" ? TREE : STARS;
 }
 
 const b64 = b => {
@@ -108,14 +153,12 @@ const b64 = b => {
   return btoa(s).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
 };
 const unb64 = s => Uint8Array.from(atob(s.replace(/-/g,"+").replace(/_/g,"/")), c => c.charCodeAt(0));
-
 function norm(s){
   return (s||"").toLowerCase()
     .replace(/[\u064B-\u065F\u0670]/g,"")
     .replace(/[أإآٱ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه")
     .replace(/[^a-z0-9\u0600-\u06FF]/g,"");
 }
-
 async function getKey(pw, salt){
   const base = await crypto.subtle.importKey("raw", enc.encode(norm(pw)), "PBKDF2", false, ["deriveKey"]);
   return crypto.subtle.deriveKey({name:"PBKDF2", salt, iterations:100000, hash:"SHA-256"}, base, {name:"AES-GCM", length:256}, false, ["encrypt","decrypt"]);
@@ -130,32 +173,34 @@ async function ungz(bytes){
   const w = ds.writable.getWriter(); w.write(bytes); w.close();
   return new Uint8Array(await new Response(ds.readable).arrayBuffer());
 }
-
 function shrinkImage(file){
   return new Promise((resolve,reject)=>{
     const url = URL.createObjectURL(file);
     const im = new Image();
     im.onload = ()=>{
-      const max = 360;
+      const max = 420;
       const k = Math.min(1, max/Math.max(im.width, im.height));
       const c = document.createElement("canvas");
       c.width = Math.round(im.width*k); c.height = Math.round(im.height*k);
       c.getContext("2d").drawImage(im,0,0,c.width,c.height);
       URL.revokeObjectURL(url);
-      resolve(c.toDataURL("image/jpeg",0.5));
+      resolve(c.toDataURL("image/jpeg",0.55));
     };
     im.onerror = reject;
     im.src = url;
   });
 }
-
-/* يطلع نوع ومعرّف الأغنية من لينك سبوتيفاي */
 function spotifyUri(url){
   const m = (url||"").match(/open\.spotify\.com\/(?:intl-[a-z]+\/)?(track|album|playlist|episode)\/([A-Za-z0-9]+)/);
   return m ? "spotify:"+m[1]+":"+m[2] : "";
 }
+function tiktokId(url){
+  const m = (url||"").match(/tiktok\.com\/@[^\/]+\/video\/(\d+)/);
+  return m ? m[1] : "";
+}
 
 function showMaker(){
+  cover.style.display = "none";
   applyTheme("xmas");
   app.innerHTML = `
     <h2>اعمل لينك جديد</h2>
@@ -163,19 +208,29 @@ function showMaker(){
     <select id="theme" onchange="applyTheme(this.value)">
       ${Object.keys(THEMES).map(k=>`<option value="${k}">${THEMES[k].name}</option>`).join("")}
     </select>
-    <input id="title" placeholder="العنوان (مثلاً: Happy New Year)">
+    <input id="title" placeholder="العنوان (اختياري)">
     <textarea id="msg" rows="7" placeholder="اكتب رسالتك هنا"></textarea>
-    <input id="pw" placeholder="الاسم اللي الشخص هيقوله (هو نفسه الباسورد)">
-    <label>صورة (اختياري)</label>
-    <input id="img" type="file" accept="image/*">
+    <input id="pw" placeholder="الكلمة السرية اللي الشخص هيكتبها أو يقولها">
+    <label>التاريخ (اختياري): بداية الحكاية، أو يوم المناسبة</label>
+    <input id="date" type="datetime-local">
+    <label>الصور</label>
+    <button type="button" onclick="document.getElementById('img').click()">＋ إضافة صور</button>
+    <input id="img" type="file" accept="image/*" multiple style="display:none" onchange="document.getElementById('imgcount').textContent=this.files.length+' صور مختارة'">
+    <div id="imgcount" class="cd"></div>
+    <input id="caps" placeholder="تعليق لكل صورة، افصل بينهم بعلامة |">
     <label>لينك أغنية من سبوتيفاي (اختياري)</label>
     <input id="spot" placeholder="https://open.spotify.com/track/...">
     <label>تبدأ الأغنية من ثانية رقم</label>
     <input id="start" type="number" min="0" value="0">
+    <label>لينك فيديو تيك توك (اختياري)</label>
+    <input id="tt" placeholder="https://www.tiktok.com/@user/video/123...">
+    <label>مفاجأة في الآخر</label>
+    <select id="surp"><option value="1">زرار في حاجة كمان</option><option value="0">من غير مفاجأة</option></select>
+    <input id="surpmsg" placeholder="كلمة المفاجأة (اختياري)">
     <label>يفتح من تاريخ (اختياري)</label>
     <input id="unlock" type="datetime-local">
     <button id="go" onclick="make()">اعمل اللينك</button>
-    <p id="result" class="out"></p>`;
+    <p id="result" class="out" style="font-size:15px"></p>`;
 }
 
 async function make(){
@@ -183,21 +238,30 @@ async function make(){
   const msg = document.getElementById("msg").value;
   const res = document.getElementById("result");
   const btn = document.getElementById("go");
-  if(!pw || !msg){ alert("اكتب الاسم والرسالة"); return; }
+  if(!pw || !msg){ alert("اكتب الكلمة السرية والرسالة"); return; }
   btn.disabled = true;
   try{
-    let img = "";
-    const f = document.getElementById("img").files[0];
     const spUrl = document.getElementById("spot").value.trim();
     const sp = spotifyUri(spUrl);
     if(spUrl && !sp){ res.textContent = "لينك سبوتيفاي مش مظبوط"; btn.disabled = false; return; }
-    if(f){ res.textContent = "بجهز الصورة..."; img = await shrinkImage(f); }
+    const ttUrl = document.getElementById("tt").value.trim();
+    const tt = tiktokId(ttUrl);
+    if(ttUrl && !tt){ res.textContent = "لينك تيك توك مش مظبوط"; btn.disabled = false; return; }
+    const files = Array.from(document.getElementById("img").files).slice(0,6);
+    const caps = document.getElementById("caps").value.split("|").map(x=>x.trim());
+    const imgs = [];
+    if(files.length) res.textContent = "بجهز الصور...";
+    for(let i=0;i<files.length;i++) imgs.push({d: await shrinkImage(files[i]), c: caps[i]||""});
     res.textContent = "بعمل اللينك...";
     const payload = JSON.stringify({
       k: document.getElementById("theme").value,
       t: document.getElementById("title").value,
-      m: msg, i: img, s: sp,
+      m: msg, im: imgs, s: sp,
       st: Number(document.getElementById("start").value)||0,
+      tt: tt,
+      dt: document.getElementById("date").value,
+      sp: document.getElementById("surp").value,
+      sm: document.getElementById("surpmsg").value,
       u: document.getElementById("unlock").value
     });
     const packed = await gz(enc.encode(payload));
@@ -216,33 +280,43 @@ async function make(){
 }
 
 function showViewer(){
-  applyTheme("xmas");
-  app.innerHTML = `
-    <h2 style="text-align:center">قول اسمك</h2>
-    <button id="mic" class="micbtn" onclick="listen()">${MIC}</button>
-    <p id="err" class="err"></p>
-    <div style="text-align:center"><button class="link" style="width:auto" onclick="showTyped()">استخدم الباسورد بدل الصوت</button></div>`;
+  const k = "xmas";
+  const t = THEMES[k];
+  applyTheme(k);
+  app.innerHTML = "";
+  document.querySelector(".wrap").style.display = "none";
+  cover.style.display = "flex";
+  cover.className = "";
+  cover.style.background = t.cover;
+  cover.innerHTML = `
+    ${(ART[k]||(()=>""))()}
+    <div class="ctitle"><h1 id="ctt">MARTOVA EVENTS</h1><p id="cts">قول الكلمة السرية</p></div>
+    <button id="mic" class="micbtn cmic" onclick="listen()">${MIC}</button>
+    <div class="cinput"><input id="typed" type="password" autocomplete="off" placeholder="أو اكتبها هنا" onkeydown="if(event.key==='Enter')tryTyped()"><button onclick="tryTyped()">افتح</button><div class="cerr" id="err"></div></div>`;
 }
 
-function showTyped(){
-  app.innerHTML = `
-    <h2 style="text-align:center">اكتب الباسورد</h2>
-    <input id="typed" type="password" autocomplete="off">
-    <button onclick="tryTyped()">افتح</button>
-    <p id="err" class="err"></p>
-    <div style="text-align:center"><button class="link" style="width:auto" onclick="showViewer()">رجوع للمايك</button></div>`;
+function setCover(k){
+  const t = THEMES[k] || THEMES.xmas;
+  applyTheme(k);
+  cover.style.background = t.cover;
+  const old = cover.querySelectorAll(".pine,.lights,.floaty,.waves");
+  old.forEach(e=>e.remove());
+  cover.insertAdjacentHTML("afterbegin", (ART[k]||(()=>""))());
+  const h = document.getElementById("ctt"), s = document.getElementById("cts");
+  if(h) h.textContent = t.title;
+  if(s) s.textContent = t.sub;
 }
 
 async function tryTyped(){
   const v = document.getElementById("typed").value;
-  if(!(await openIt(v))) document.getElementById("err").textContent = "الباسورد غلط";
+  if(!(await openIt(v))) document.getElementById("err").textContent = "الكلمة غلط";
 }
 
 function listen(){
   const err = document.getElementById("err");
   const mic = document.getElementById("mic");
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if(!SR){ err.textContent = "المايك مش شغال، استخدم الباسورد"; return; }
+  if(!SR){ err.textContent = "المايك مش شغال، اكتب الكلمة"; return; }
   const r = new SR();
   r.lang = "ar-EG";
   r.maxAlternatives = 5;
@@ -254,22 +328,24 @@ function listen(){
     for(const alt of e.results[0]){
       if(await openIt(alt.transcript)) return;
     }
-    err.textContent = "مش هو، حاول تاني أو استخدم الباسورد";
+    err.textContent = "مش هي، حاول تاني أو اكتبها";
   };
-  r.onerror = () => { err.textContent = "المايك مش شغال، استخدم الباسورد"; };
+  r.onerror = () => { err.textContent = "المايك مش شغال، اكتب الكلمة"; };
   r.onend = () => {
     mic.classList.remove("on");
-    if(!got && err.textContent === "سامعك...") err.textContent = "مسمعتش، حاول تاني أو استخدم الباسورد";
+    if(!got && err.textContent === "سامعك...") err.textContent = "مسمعتش، حاول تاني أو اكتبها";
   };
-  try{ r.start(); }catch(e){ err.textContent = "المايك مش شغال، استخدم الباسورد"; }
+  try{ r.start(); }catch(e){ err.textContent = "المايك مش شغال، اكتب الكلمة"; }
 }
 
 function mountSpotify(uri, startSec){
   const holder = document.createElement("div");
-  holder.id = "sp";
+  holder.id = "sp"; holder.className = "reveal";
+  const label = document.createElement("div");
+  label.className = "sect"; label.textContent = "your song";
   const target = document.createElement("div");
   holder.append(target);
-  app.append(holder);
+  app.append(label, holder);
   const go = () => {
     spotifyApi.createController(target, {uri, width:"100%", height:152}, ctrl => {
       let started = false;
@@ -282,8 +358,53 @@ function mountSpotify(uri, startSec){
     });
   };
   if(spotifyApi) go();
-  else {
-    const t = setInterval(()=>{ if(spotifyApi){ clearInterval(t); go(); } }, 200);
+  else { const tm = setInterval(()=>{ if(spotifyApi){ clearInterval(tm); go(); } }, 200); }
+  watchReveal(holder);
+}
+
+function mountTikTok(id){
+  const box = document.createElement("div");
+  box.className = "tiktok reveal";
+  box.innerHTML = `<iframe src="https://www.tiktok.com/embed/v2/${id}" style="width:100%;max-width:340px;height:600px;border:0;border-radius:12px" allow="autoplay; fullscreen" allowfullscreen></iframe>`;
+  app.append(box);
+  watchReveal(box);
+}
+
+function startCounter(dt, kind, label){
+  if(!dt) return;
+  const target = new Date(dt).getTime();
+  const box = document.createElement("div");
+  box.className = "reveal";
+  box.innerHTML = `<div class="sect">${label}</div><div class="counter" id="ctr"></div><div class="cd" id="ctl"></div>`;
+  app.append(box);
+  watchReveal(box);
+  const tick = () => {
+    let diff = kind === "since" ? Date.now() - target : target - Date.now();
+    if(diff < 0) diff = 0;
+    const d = Math.floor(diff/86400000), h = Math.floor(diff/3600000)%24, m = Math.floor(diff/60000)%60, s = Math.floor(diff/1000)%60;
+    document.getElementById("ctr").innerHTML = `<div><b>${d}</b><span>يوم</span></div><div><b>${h}</b><span>ساعة</span></div><div><b>${m}</b><span>دقيقة</span></div><div><b>${s}</b><span>ثانية</span></div>`;
+    document.getElementById("ctl").textContent = new Date(dt).toLocaleDateString("ar-EG", {year:"numeric",month:"long",day:"numeric"});
+  };
+  tick(); setInterval(tick, 1000);
+}
+
+const io = ("IntersectionObserver" in window) ? new IntersectionObserver(es=>{
+  es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add("in"); io.unobserve(e.target); } });
+},{threshold:.15}) : null;
+function watchReveal(el){ if(io) io.observe(el); else el.classList.add("in"); }
+
+function burst(k){
+  const t = THEMES[k] || THEMES.xmas;
+  for(let i=0;i<60;i++){
+    const s = document.createElement("div");
+    s.className = "fall";
+    s.textContent = t.fall[Math.floor(Math.random()*t.fall.length)];
+    s.style.left = Math.random()*100+"vw";
+    s.style.fontSize = (20+Math.random()*26)+"px";
+    s.style.animationDuration = (2.5+Math.random()*3)+"s";
+    s.style.zIndex = 60;
+    document.body.appendChild(s);
+    setTimeout(()=>s.remove(), 6000);
   }
 }
 
@@ -298,14 +419,40 @@ async function openIt(pw){
       if(e) e.textContent = "لسه بدري، بيفتح يوم " + new Date(d.u).toLocaleString("ar-EG");
       return true;
     }
-    applyTheme(d.k || "xmas");
+    const k = d.k || "xmas";
+    const t = THEMES[k] || THEMES.xmas;
+    setCover(k);
+    document.querySelector(".wrap").style.display = "block";
     app.innerHTML = "";
-    const h = document.createElement("h2"); h.style.textAlign = "center";
-    h.textContent = d.t || (THEMES[d.k] ? THEMES[d.k].title : "");
-    const o = document.createElement("div"); o.className = "out"; o.textContent = d.m;
+    const h = document.createElement("h2"); h.style.textAlign = "center"; h.className = "reveal";
+    h.textContent = d.t || t.title;
+    const o = document.createElement("div"); o.className = "out reveal"; o.textContent = d.m;
     app.append(h, o);
-    if(d.i){ const im = document.createElement("img"); im.className = "pic"; im.src = d.i; app.append(im); }
+    watchReveal(h); watchReveal(o);
+    if(d.dt) startCounter(d.dt, t.cdKind, t.cdLabel);
+    if(d.im && d.im.length){
+      const g = document.createElement("div"); g.className = "gallery";
+      d.im.forEach(x=>{
+        const f = document.createElement("figure"); f.className = "reveal";
+        const im = document.createElement("img"); im.src = x.d;
+        const c = document.createElement("figcaption"); c.textContent = x.c || "";
+        f.append(im, c); g.append(f); watchReveal(f);
+      });
+      app.append(g);
+    }
     if(d.s) mountSpotify(d.s, d.st || 0);
+    if(d.tt) mountTikTok(d.tt);
+    if(d.sp === "1"){
+      const b = document.createElement("button");
+      b.className = "more"; b.textContent = "في حاجة كمان 🎁";
+      b.onclick = () => {
+        burst(k);
+        if(d.sm){ const m = document.createElement("div"); m.className = "out"; m.style.textAlign = "center"; m.style.marginTop = "16px"; m.textContent = d.sm; app.append(m); }
+        b.remove();
+      };
+      app.append(b);
+    }
+    setTimeout(()=>{ cover.classList.add("gone"); burst(k); }, 500);
     return true;
   }catch(e){
     return false;
