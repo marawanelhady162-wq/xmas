@@ -1,10 +1,13 @@
+تمام، ده الكود الاحترافي الجديد بتصميم بريميوم ورايق، وزرار نسخ مباشر في الأول عشان تاخده على طول:
+
+```html
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Martova Events</title>
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&family=Playfair+Display:wght@700;900&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet">
 <style>
 :root {
   --bg-dark: #0a0a0a;
@@ -21,137 +24,120 @@ body, html { margin: 0; padding: 0; width: 100%; min-height: 100%; font-family: 
 
 /* Global Utilities */
 .copy-utility-bar {
-  background: #1c1c1c;
-  padding: 15px 24px;
+  background: #181818;
+  padding: 16px 24px;
   display: flex;
   justify-content: space-between;
   align-items: center;
   border-bottom: 1px solid #333;
-  position: sticky;
-  top: 73px;
-  z-index: 99;
 }
 .copy-btn {
   background: #2ea043;
   color: white;
   border: none;
-  padding: 10px 20px;
-  border-radius: 6px;
+  padding: 12px 24px;
+  border-radius: 8px;
   font-weight: bold;
   cursor: pointer;
   font-family: inherit;
-  transition: background 0.2s;
+  font-size: 15px;
+  transition: all 0.2s;
 }
-.copy-btn:hover { background: #238636; }
+.copy-btn:hover { background: #238636; transform: translateY(-1px); }
 
 /* Premium Header */
 .brand-header {
-  position: sticky;
-  top: 0;
   width: 100%;
-  padding: 24px;
-  background: rgba(10, 10, 10, 0.95);
-  backdrop-filter: blur(10px);
-  z-index: 100;
+  padding: 30px 24px;
+  background: var(--bg-dark);
   border-bottom: 1px solid rgba(212, 175, 55, 0.2);
 }
 .brand-title {
   font-family: 'Playfair Display', serif;
-  font-size: clamp(28px, 8vw, 48px);
+  font-size: clamp(32px, 6vw, 56px);
   font-weight: 900;
   color: var(--gold);
-  letter-spacing: 2px;
+  letter-spacing: 3px;
   text-transform: uppercase;
   margin: 0;
   line-height: 1.1;
+  text-shadow: 0 4px 20px rgba(0,0,0,0.5);
 }
 
 .container {
-  max-width: 600px;
+  max-width: 650px;
   margin: 0 auto;
   padding: 40px 20px;
 }
 
 h2.section-title {
   font-family: 'Playfair Display', serif;
-  font-size: 32px;
+  font-size: 28px;
   color: var(--gold);
   margin-bottom: 30px;
-  text-align: center;
+  text-align: right;
   font-weight: 700;
+  border-right: 4px solid var(--gold);
+  padding-right: 15px;
 }
 
 .form-group {
   margin-bottom: 24px;
   background: var(--bg-surface);
-  padding: 20px;
-  border-radius: 16px;
-  border: 1px solid #2a2a2a;
-  transition: border-color 0.3s ease;
-}
-.form-group:focus-within {
-  border-color: var(--gold);
+  padding: 24px;
+  border-radius: 20px;
+  border: 1px solid #222;
+  box-shadow: 0 8px 30px rgba(0,0,0,0.3);
 }
 
 label.lb {
   display: block;
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 700;
   color: var(--gold-light);
-  margin-bottom: 10px;
+  margin-bottom: 12px;
   text-transform: uppercase;
-  letter-spacing: 1px;
+  letter-spacing: 1.5px;
 }
 
 .fi, select.fi {
   width: 100%;
-  padding: 14px;
-  background: #1e1e1e;
+  padding: 16px;
+  background: #191919;
   border: 1px solid #333;
-  border-radius: 10px;
+  border-radius: 12px;
   color: var(--text-main);
   font-family: inherit;
   font-size: 16px;
   outline: none;
-  transition: all 0.3s ease;
+  transition: border-color 0.3s ease;
 }
-.fi:focus {
-  border-color: var(--gold);
-  box-shadow: 0 0 10px rgba(212, 175, 55, 0.1);
-}
+.fi:focus { border-color: var(--gold); }
 
-textarea.fi {
-  resize: vertical;
-  min-height: 120px;
-}
+textarea.fi { resize: vertical; min-height: 140px; }
 
 .fb {
   width: 100%;
-  padding: 18px;
+  padding: 20px;
   background: linear-gradient(135deg, var(--gold), #b8971f);
   color: #000;
   border: none;
-  border-radius: 10px;
+  border-radius: 14px;
   font-family: 'Cairo', sans-serif;
   font-size: 18px;
   font-weight: 900;
   cursor: pointer;
-  box-shadow: 0 10px 25px rgba(212, 175, 55, 0.3);
-  transition: transform 0.2s, box-shadow 0.2s;
+  box-shadow: 0 10px 30px rgba(212, 175, 55, 0.25);
+  transition: all 0.3s;
 }
-.fb:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 15px 30px rgba(212, 175, 55, 0.4);
-}
-.fb:active {
-  transform: translateY(0);
-}
+.fb:hover { transform: translateY(-2px); box-shadow: 0 15px 35px rgba(212, 175, 55, 0.4); }
 
 #result {
-  margin-top: 25px;
-  padding: 15px;
-  background: #181818;
-  border-radius: 10px;
+  margin-top: 30px;
+  padding: 20px;
+  background: #121212;
+  border-radius: 14px;
+  border: 1px dashed var(--gold);
   font-family: monospace;
   word-break: break-all;
   white-space: pre-wrap;
@@ -175,63 +161,64 @@ textarea.fi {
 
 .cover-title {
   font-family: 'Playfair Display', serif;
-  font-size: clamp(40px, 10vw, 72px);
+  font-size: clamp(36px, 8vw, 64px);
   font-weight: 900;
-  color: var(--text-main);
-  margin-bottom: 20px;
+  color: var(--gold);
+  margin-bottom: 30px;
+  letter-spacing: 2px;
 }
 
 .mic-btn {
-  width: 100px;
-  height: 100px;
+  width: 90px;
+  height: 90px;
   border-radius: 50%;
-  background: var(--gold);
-  border: none;
+  background: #1a1a1a;
+  border: 2px solid var(--gold);
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  box-shadow: 0 0 30px rgba(212, 175, 55, 0.5);
-  transition: transform 0.3s;
-  margin-bottom: 25px;
+  transition: all 0.3s;
+  margin-bottom: 30px;
 }
-.mic-btn:hover { transform: scale(1.05); }
-.mic-btn.listening { animation: pulse 1.5s infinite; }
+.mic-btn:hover { background: var(--gold); border-color: transparent; }
+.mic-btn:hover svg { stroke: #000; }
+.mic-btn.listening { animation: pulse 1.5s infinite; background: var(--gold); }
+.mic-btn.listening svg { stroke: #000; }
 
 @keyframes pulse {
-  0% { box-shadow: 0 0 0 0 rgba(212, 175, 55, 0.7); }
-  70% { box-shadow: 0 0 0 30px rgba(212, 175, 55, 0); }
+  0% { box-shadow: 0 0 0 0 rgba(212, 175, 55, 0.6); }
+  70% { box-shadow: 0 0 0 25px rgba(212, 175, 55, 0); }
   100% { box-shadow: 0 0 0 0 rgba(212, 175, 55, 0); }
 }
 
 .secret-input {
   width: 100%;
-  max-width: 320px;
-  padding: 15px;
-  background: var(--bg-surface);
+  max-width: 300px;
+  padding: 16px;
+  background: #191919;
   border: 1px solid #444;
-  border-radius: 30px;
+  border-radius: 25px;
   color: var(--text-main);
   text-align: center;
   font-size: 16px;
   outline: none;
-  margin-bottom: 15px;
+  margin-bottom: 20px;
 }
+.secret-input:focus { border-color: var(--gold); }
 
 .open-btn {
-  padding: 12px 40px;
-  background: transparent;
-  color: var(--gold);
-  border: 2px solid var(--gold);
-  border-radius: 30px;
-  font-weight: 700;
-  cursor: pointer;
-  transition: all 0.3s;
-}
-.open-btn:hover {
+  padding: 14px 45px;
   background: var(--gold);
   color: #000;
+  border: none;
+  border-radius: 25px;
+  font-weight: 900;
+  font-size: 16px;
+  cursor: pointer;
+  transition: transform 0.2s;
 }
+.open-btn:hover { transform: scale(1.05); }
 
 /* Split Zoom Transition */
 #split-loader {
@@ -247,25 +234,26 @@ textarea.fi {
   width: 50%;
   height: 100%;
   background: var(--bg-dark);
-  transition: transform 1.2s cubic-bezier(0.77, 0, 0.175, 1);
+  transition: transform 1.1s cubic-bezier(0.645, 0.045, 0.355, 1);
   display: flex;
   align-items: center;
   overflow: hidden;
 }
-#split-left { left: 0; justify-content: flex-end; border-right: 1px solid rgba(212, 175, 55, 0.3); }
+#split-left { left: 0; justify-content: flex-end; border-right: 1px solid rgba(212, 175, 55, 0.2); }
 #split-right { right: 0; justify-content: flex-start; }
 
 .split-brand {
   font-family: 'Playfair Display', serif;
-  font-size: clamp(50px, 12vw, 90px);
+  font-size: clamp(40px, 10vw, 80px);
   font-weight: 900;
   color: var(--gold);
   white-space: nowrap;
   width: max-content;
 }
-#split-left .split-brand { transform: translateX(50%); }
-#split-right .split-brand { transform: translateX(-50%); }
+#split-left .split-brand { transform: translateX(45%); }
+#split-right .split-brand { transform: translateX(-45%); }
 
+#split-loader.animating { display: flex; }
 #split-loader.animating #split-left { transform: translateX(-100%); }
 #split-loader.animating #split-right { transform: translateX(100%); }
 
@@ -279,23 +267,25 @@ textarea.fi {
 
 .content-card {
   background: var(--bg-surface);
-  padding: 30px;
-  border-radius: 20px;
-  border: 1px solid #2a2a2a;
+  padding: 40px;
+  border-radius: 24px;
+  border: 1px solid #222;
   margin-top: 30px;
+  box-shadow: 0 10px 40px rgba(0,0,0,0.4);
 }
 .main-title {
   font-family: 'Playfair Display', serif;
-  font-size: 40px;
+  font-size: 38px;
   color: var(--gold);
   text-align: center;
-  margin-bottom: 20px;
+  margin-bottom: 25px;
 }
 .message-body {
   font-size: 20px;
-  line-height: 1.8;
+  line-height: 1.9;
   white-space: pre-wrap;
   word-break: break-word;
+  color: #e0e0e0;
 }
 </style>
 </head>
@@ -306,7 +296,7 @@ textarea.fi {
 </header>
 
 <div class="copy-utility-bar">
-  <span style="color: var(--gold-light); font-size: 14px;">أداة المطور</span>
+  <span style="color: var(--gold); font-size: 14px; font-weight: bold;">لوحة التحكم</span>
   <button id="copy-entire-code" class="copy-btn" onclick="copyFullSource()">نسخ الكود بالكامل</button>
 </div>
 
@@ -316,12 +306,12 @@ textarea.fi {
 </div>
 
 <div id="cover">
-  <h1 class="cover-title" id="cover-title">مفاجأة خاصة</h1>
+  <h1 class="cover-title">مفاجأة خاصة</h1>
   <button class="mic-btn" id="mic-btn" onclick="startRecognition()">
-    <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#d4af37" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
   </button>
-  <input type="password" class="secret-input" id="pass-input" placeholder="أو أدخل الرمز السري">
-  <button class="open-btn" onclick="handleUnlock()">متابعة</button>
+  <input type="password" class="secret-input" id="pass-input" placeholder="أدخل الرمز السري">
+  <button class="open-btn" onclick="handleUnlock()">فتح المفاجأة</button>
 </div>
 
 <div class="container" id="maker-ui">
@@ -333,7 +323,7 @@ textarea.fi {
       <option value="general">رسالة خاصة</option>
       <option value="birthday">عيد ميلاد</option>
       <option value="anniversary">ذكرى سنوية</option>
-      <option value="congrats">تهنئة عامة</option>
+      <option value="congrats">تهنئة خاصة</option>
     </select>
   </div>
 
@@ -349,7 +339,7 @@ textarea.fi {
 
   <div class="form-group">
     <label class="lb">الرمز السري للفتح</label>
-    <input type="text" id="event-pass" class="fi" placeholder="كلمة المرور">
+    <input type="text" id="event-pass" class="fi" placeholder="كلمة المرور السرية">
   </div>
 
   <button class="fb" onclick="generateLink()">توليد الرابط</button>
@@ -379,7 +369,7 @@ async function copyFullSource() {
       btn.style.background = "#2ea043";
     }, 2000);
   } catch (err) {
-    alert("فشل النسخ التلقائي، يرجى تحديد الكود يدوياً.");
+    alert("فشل النسخ التلقائي.");
   }
 }
 
@@ -394,7 +384,7 @@ function generateLink() {
   }
 
   const payload = JSON.stringify({t: title, m: msg, p: pass});
-  const encrypted = btoa(payload);
+  const encrypted = btoa(encodeURIComponent(payload));
   const link = window.location.origin + window.location.pathname + "#" + encrypted;
 
   const resDiv = $('result');
@@ -435,7 +425,7 @@ async function handleUnlock() {
   }
 
   try {
-    const payload = JSON.parse(atob(hash));
+    const payload = JSON.parse(decodeURIComponent(atob(hash)));
     if(payload.p === inputPass) {
       triggerSplitTransition(payload);
     } else {
@@ -448,17 +438,14 @@ async function handleUnlock() {
 
 function triggerSplitTransition(data) {
   const loader = $('split-loader');
-  loader.style.display = "flex";
+  loader.classList.add('animating');
   setTimeout(() => {
-    loader.classList.add('animating');
-    setTimeout(() => {
-      $('cover').style.display = "none";
-      const page = $('page');
-      $('view-title').textContent = data.t;
-      $('view-msg').textContent = data.m;
-      page.classList.add('show');
-    }, 600);
-  }, 50);
+    $('cover').style.display = "none";
+    const page = $('page');
+    $('view-title').textContent = data.t;
+    $('view-msg').textContent = data.m;
+    page.classList.add('show');
+  }, 550);
 }
 
 window.onload = () => {
