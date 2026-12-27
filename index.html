@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مفاجأة</title>
+<style>
+  body{font-family:sans-serif;background:#0b3d2e;color:#fff;display:flex;
+       justify-content:center;padding:20px;margin:0;min-height:100vh;align-items:center}
+  .box{background:#145a43;padding:24px;border-radius:16px;max-width:460px;width:100%}
+  input,textarea,button{width:100%;box-sizing:border-box;padding:10px;font-size:16px;
+       border:none;border-radius:8px;margin-top:10px;font-family:inherit}
+  button{background:#e8b923;font-weight:bold;cursor:pointer}
+  .out{white-space:pre-wrap;line-height:1.9}
+  .err{color:#ffb3b3}
+  img{max-width:100%;border-radius:12px;margin-top:12px}
+  audio{width:100%;margin-top:12px}
+</style>
+</head>
+<body>
+<div class="box" id="app"></div>
+<script>
+const enc = new TextEncoder(), dec = new TextDecoder();
+const app = document.getElementById("app");
+
+const b64 = b => btoa(String.fromCharCode(...new Uint8Array(b)))
+  .replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+const unb64 = s => Uint8Array.from(
+  atob(s.replace(/-/g,"+").replace(/_/g,"/")), c => c.charCodeAt(0));
+
+async function getKey(pw, salt){
+  const base = await crypto.subtle.importKey("raw", enc.encode(pw), "PBKDF2", false, ["deriveKey"]);
+  return crypto.subtle.deriveKey(
+    {name:"PBKDF2", salt, iterations:200000, hash:"SHA-256"},
+    base, {name:"AES-GCM", length:256}, false, ["encrypt","decrypt"]);
+}
+
+function showMaker(){
+  app.innerHTML = `
+    <h2>اعمل لينك جديد</h2>
+    <input id="title" placeholder="العنوان (مثلاً: كريسماس سعيد)">
+    <textarea id="msg" rows="8" placeholder="اكتب رسالتك هنا"></textarea>
+    <input id="pw" placeholder="الباسورد">
+    <input id="img" placeholder="اسم ملف الصورة (اختياري) مثلاً photo.jpg">
+    <input id="aud" placeholder="اسم ملف الأغنية (اختياري) مثلاً song.mp3">
+    <label>يفتح من تاريخ (اختياري)</label>
+    <input id="unlock" type="datetime-local">
+    <button onclick="make()">اعمل اللينك</button>
+    <p id="result" class="out"></p>`;
+}
+
+async function make(){
+  const pw = document.getElementById("pw").value;
+  const msg = document.getElementById("msg").value;
+  if(!pw || !msg){ alert("اكتب الباسورد والرسالة"); return; }
+  const payload = JSON.stringify({
+    t: document.getElementById("title").value,
+    m: msg,
+    i: document.getElementById("img").value,
+    a: document.getElementById("aud").value,
+    u: document.getElementById("unlock").value
+  });
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = new Uint8Array(await crypto.subtle.encrypt(
+    {name:"AES-GCM", iv}, await getKey(pw, salt), enc.encode(payload)));
+  const all = new Uint8Array(salt.length + iv.length + ct.length);
+  all.set(salt, 0); all.set(iv, 16); all.set(ct, 28);
+  const link = location.origin + location.pathname + "#" + b64(all);
+  document.getElementById("result").textContent = "اللينك بتاعك:\n" + link;
+  navigator.clipboard && navigator.clipboard.writeText(link);
+}
+
+function showViewer(){
+  app.innerHTML = `
+    <h2>🎄 اكتب الباسورد</h2>
+    <input id="pw" type="password">
+    <button onclick="openIt()">افتح</button>
+    <p id="err" class="err"></p>`;
+}
+
+async function openIt(){
+  const err = document.getElementById("err");
+  try{
+    const all = unb64(location.hash.slice(1));
+    const salt = all.slice(0,16), iv = all.slice(16,28), ct = all.slice(28);
+    const pw = document.getElementById("pw").value;
+    const plain = await crypto.subtle.decrypt(
+      {name:"AES-GCM", iv}, await getKey(pw, salt), ct);
+    const d = JSON.parse(dec.decode(plain));
+    if(d.u && Date.now() < new Date(d.u).getTime()){
+      err.textContent = "لسه بدري، بيفتح يوم " + new Date(d.u).toLocaleString("ar-EG");
+      return;
+    }
+    app.innerHTML = "";
+    const h = document.createElement("h2"); h.textContent = d.t || "";
+    const o = document.createElement("div"); o.className = "out"; o.textContent = d.m;
+    app.append(h, o);
+    if(d.i){ const im = document.createElement("img"); im.src = d.i; app.append(im); }
+    if(d.a){ const au = document.createElement("audio"); au.src = d.a; au.controls = true; au.autoplay = true; app.append(au); }
+  }catch(e){
+    err.textContent = "الباسورد غلط";
+  }
+}
+
+location.hash.length > 1 ? showViewer() : showMaker();
+</script>
+</body>
+</html>
