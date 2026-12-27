@@ -5,26 +5,55 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>مفاجأة</title>
 <style>
-  body{font-family:sans-serif;background:#0b3d2e;color:#fff;display:flex;
-       justify-content:center;padding:20px;margin:0;min-height:100vh;align-items:center}
-  .box{background:#145a43;padding:24px;border-radius:16px;max-width:460px;width:100%}
+  body{font-family:sans-serif;background:linear-gradient(180deg,#0b3d2e,#06261c);color:#fff;
+       display:flex;justify-content:center;padding:20px;margin:0;min-height:100vh;
+       align-items:center;overflow-x:hidden}
+  .box{background:#145a43;padding:24px;border-radius:16px;max-width:460px;width:100%;
+       position:relative;z-index:2;box-shadow:0 10px 30px rgba(0,0,0,.4);border:2px solid #e8b923}
   input,textarea,button{width:100%;box-sizing:border-box;padding:10px;font-size:16px;
        border:none;border-radius:8px;margin-top:10px;font-family:inherit}
+  input[type=file]{background:#fff;color:#000}
   button{background:#e8b923;font-weight:bold;cursor:pointer}
-  .out{white-space:pre-wrap;line-height:1.9}
+  label{display:block;margin-top:14px;font-weight:bold}
+  .out{white-space:pre-wrap;line-height:1.9;word-break:break-all}
   .err{color:#ffb3b3}
   img{max-width:100%;border-radius:12px;margin-top:12px}
   audio{width:100%;margin-top:12px}
+  .tree{text-align:center;font-size:56px;line-height:1;margin-bottom:10px;
+        animation:glow 2s ease-in-out infinite alternate}
+  .garland{text-align:center;font-size:22px;letter-spacing:6px;margin-bottom:8px}
+  @keyframes glow{from{filter:drop-shadow(0 0 4px #e8b923)}to{filter:drop-shadow(0 0 14px #ffd95a)}}
+  .snow{position:fixed;top:-20px;color:#fff;opacity:.8;pointer-events:none;z-index:1;
+        animation:fall linear infinite}
+  @keyframes fall{to{transform:translateY(110vh)}}
 </style>
 </head>
 <body>
-<div class="box" id="app"></div>
+<div class="box">
+  <div class="garland">⭐ 🔔 ⭐ 🔔 ⭐</div>
+  <div class="tree">🎄</div>
+  <div id="app"></div>
+</div>
 <script>
 const enc = new TextEncoder(), dec = new TextDecoder();
 const app = document.getElementById("app");
 
-const b64 = b => btoa(String.fromCharCode(...new Uint8Array(b)))
-  .replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+/* تلج */
+for(let i=0;i<30;i++){
+  const s=document.createElement("div");
+  s.className="snow"; s.textContent="❄";
+  s.style.left=Math.random()*100+"vw";
+  s.style.fontSize=(10+Math.random()*16)+"px";
+  s.style.animationDuration=(6+Math.random()*8)+"s";
+  s.style.animationDelay=(-Math.random()*10)+"s";
+  document.body.appendChild(s);
+}
+
+const b64 = b => {
+  let s=""; const u=new Uint8Array(b);
+  for(let i=0;i<u.length;i+=8192) s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));
+  return btoa(s).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+};
 const unb64 = s => Uint8Array.from(
   atob(s.replace(/-/g,"+").replace(/_/g,"/")), c => c.charCodeAt(0));
 
@@ -35,45 +64,106 @@ async function getKey(pw, salt){
     base, {name:"AES-GCM", length:256}, false, ["encrypt","decrypt"]);
 }
 
+/* تصغير الصورة */
+function shrinkImage(file){
+  return new Promise((resolve,reject)=>{
+    const url = URL.createObjectURL(file);
+    const im = new Image();
+    im.onload = ()=>{
+      const max = 500;
+      const k = Math.min(1, max/Math.max(im.width, im.height));
+      const c = document.createElement("canvas");
+      c.width = Math.round(im.width*k); c.height = Math.round(im.height*k);
+      c.getContext("2d").drawImage(im,0,0,c.width,c.height);
+      URL.revokeObjectURL(url);
+      resolve(c.toDataURL("image/jpeg",0.6));
+    };
+    im.onerror = reject;
+    im.src = url;
+  });
+}
+
+/* قص الأغنية وضغطها: بتشتغل وبتتسجل بسرعة عادية، يعني 30 ثانية تاخد 30 ثانية */
+async function cutAudio(file, start, secs){
+  const ctx = new (window.AudioContext||window.webkitAudioContext)();
+  const buf = await ctx.decodeAudioData(await file.arrayBuffer());
+  const dest = ctx.createMediaStreamDestination();
+  const src = ctx.createBufferSource();
+  src.buffer = buf; src.connect(dest);
+  const rec = new MediaRecorder(dest.stream, {audioBitsPerSecond:32000});
+  const chunks = [];
+  rec.ondataavailable = e => chunks.push(e.data);
+  const done = new Promise(r => rec.onstop = r);
+  rec.start();
+  src.start(0, start, secs);
+  src.onended = () => rec.stop();
+  await done;
+  ctx.close();
+  const blob = new Blob(chunks, {type: rec.mimeType});
+  const data = await new Promise(r=>{
+    const fr = new FileReader(); fr.onload=()=>r(fr.result); fr.readAsDataURL(blob);
+  });
+  return data;
+}
+
 function showMaker(){
   app.innerHTML = `
     <h2>اعمل لينك جديد</h2>
     <input id="title" placeholder="العنوان (مثلاً: كريسماس سعيد)">
-    <textarea id="msg" rows="8" placeholder="اكتب رسالتك هنا"></textarea>
+    <textarea id="msg" rows="6" placeholder="اكتب رسالتك هنا"></textarea>
     <input id="pw" placeholder="الباسورد">
-    <input id="img" placeholder="اسم ملف الصورة (اختياري) مثلاً photo.jpg">
-    <input id="aud" placeholder="اسم ملف الأغنية (اختياري) مثلاً song.mp3">
+    <label>صورة (اختياري)</label>
+    <input id="img" type="file" accept="image/*">
+    <label>أغنية (اختياري)</label>
+    <input id="aud" type="file" accept="audio/*">
+    <label>تبدأ الأغنية من ثانية رقم</label>
+    <input id="start" type="number" min="0" value="0">
     <label>يفتح من تاريخ (اختياري)</label>
     <input id="unlock" type="datetime-local">
-    <button onclick="make()">اعمل اللينك</button>
+    <button id="go" onclick="make()">اعمل اللينك</button>
     <p id="result" class="out"></p>`;
 }
 
 async function make(){
   const pw = document.getElementById("pw").value;
   const msg = document.getElementById("msg").value;
+  const res = document.getElementById("result");
+  const btn = document.getElementById("go");
   if(!pw || !msg){ alert("اكتب الباسورد والرسالة"); return; }
-  const payload = JSON.stringify({
-    t: document.getElementById("title").value,
-    m: msg,
-    i: document.getElementById("img").value,
-    a: document.getElementById("aud").value,
-    u: document.getElementById("unlock").value
-  });
-  const salt = crypto.getRandomValues(new Uint8Array(16));
-  const iv = crypto.getRandomValues(new Uint8Array(12));
-  const ct = new Uint8Array(await crypto.subtle.encrypt(
-    {name:"AES-GCM", iv}, await getKey(pw, salt), enc.encode(payload)));
-  const all = new Uint8Array(salt.length + iv.length + ct.length);
-  all.set(salt, 0); all.set(iv, 16); all.set(ct, 28);
-  const link = location.origin + location.pathname + "#" + b64(all);
-  document.getElementById("result").textContent = "اللينك بتاعك:\n" + link;
-  navigator.clipboard && navigator.clipboard.writeText(link);
+  btn.disabled = true;
+  try{
+    let img = "", aud = "";
+    const f = document.getElementById("img").files[0];
+    const a = document.getElementById("aud").files[0];
+    if(f){ res.textContent = "بجهز الصورة..."; img = await shrinkImage(f); }
+    if(a){
+      res.textContent = "بقص الأغنية، استنى 30 ثانية...";
+      aud = await cutAudio(a, Number(document.getElementById("start").value)||0, 30);
+    }
+    res.textContent = "بعمل اللينك...";
+    const payload = JSON.stringify({
+      t: document.getElementById("title").value,
+      m: msg, i: img, a: aud,
+      u: document.getElementById("unlock").value
+    });
+    const salt = crypto.getRandomValues(new Uint8Array(16));
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const ct = new Uint8Array(await crypto.subtle.encrypt(
+      {name:"AES-GCM", iv}, await getKey(pw, salt), enc.encode(payload)));
+    const all = new Uint8Array(salt.length + iv.length + ct.length);
+    all.set(salt, 0); all.set(iv, 16); all.set(ct, 28);
+    const link = location.origin + location.pathname + "#" + b64(all);
+    res.textContent = "اللينك بتاعك (اتنسخ أوتوماتيك):\n" + link;
+    navigator.clipboard && navigator.clipboard.writeText(link);
+  }catch(e){
+    res.textContent = "حصلت مشكلة: " + e.message;
+  }
+  btn.disabled = false;
 }
 
 function showViewer(){
   app.innerHTML = `
-    <h2>🎄 اكتب الباسورد</h2>
+    <h2>🎁 اكتب الباسورد</h2>
     <input id="pw" type="password">
     <button onclick="openIt()">افتح</button>
     <p id="err" class="err"></p>`;
@@ -93,17 +183,4 @@ async function openIt(){
       return;
     }
     app.innerHTML = "";
-    const h = document.createElement("h2"); h.textContent = d.t || "";
-    const o = document.createElement("div"); o.className = "out"; o.textContent = d.m;
-    app.append(h, o);
-    if(d.i){ const im = document.createElement("img"); im.src = d.i; app.append(im); }
-    if(d.a){ const au = document.createElement("audio"); au.src = d.a; au.controls = true; au.autoplay = true; app.append(au); }
-  }catch(e){
-    err.textContent = "الباسورد غلط";
-  }
-}
-
-location.hash.length > 1 ? showViewer() : showMaker();
-</script>
-</body>
-</html>
+    const h = document.createElement("h
