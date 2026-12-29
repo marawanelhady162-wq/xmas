@@ -53,7 +53,6 @@ h1,h2{margin:0}
 #photo::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.15),rgba(0,0,0,.55) 55%,rgba(0,0,0,.85))}
 .hello{text-align:center;min-height:42vh;display:flex;flex-direction:column;justify-content:flex-end;align-items:center}
 .hello strong{font-size:44px;font-family:'Amiri',serif;text-shadow:0 4px 20px rgba(0,0,0,.7)}
-.hello button{width:auto;padding:8px 20px;font-size:14px}
 
 /* زينة الكريسماس: ثابتة ومترتبة */
 #decor{position:fixed;inset:0;z-index:55;pointer-events:none}
@@ -86,6 +85,11 @@ h1,h2{margin:0}
 const enc = new TextEncoder(), dec = new TextDecoder();
 const $ = id => document.getElementById(id);
 const cover = $("cover"), page = $("page");
+/* أي خطأ يظهر على الشاشة */
+window.addEventListener("error", e => {
+  const box = $("result") || $("err");
+  if(box && e.message) box.textContent = "خطأ: " + e.message + " (سطر " + e.lineno + ")";
+});
 let spotifyApi = null;
 window.onSpotifyIframeApiReady = api => { spotifyApi = api; };
 
@@ -133,8 +137,12 @@ const b64 = b => {
   return btoa(s).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
 };
 const unb64 = s => Uint8Array.from(atob(s.replace(/-/g,"+").replace(/_/g,"/")), c => c.charCodeAt(0));
+/* الأرقام العربية بتتحول لإنجليزي، والتطويل بيتشال */
 function norm(s){
   return (s||"").toLowerCase()
+    .replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d))
+    .replace(/[۰-۹]/g, d => "۰۱۲۳۴۵۶۷۸۹".indexOf(d))
+    .replace(/ـ/g,"")
     .replace(/[\u064B-\u065F\u0670]/g,"")
     .replace(/[أإآٱ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه")
     .replace(/[^a-z0-9\u0600-\u06FF]/g,"");
@@ -208,14 +216,18 @@ function showMaker(){
 async function make(){
   const pw = $("pw").value, msg = $("msg").value, theme = $("theme").value;
   const res = $("result"), btn = $("go"), copy = $("copy");
-  if(!theme){ alert("اختار المناسبة"); return; }
-  if(!norm(pw)){ alert("الكلمة السرية لازم يكون فيها حروف أو أرقام"); return; }
-  if(!msg){ alert("اكتب الرسالة"); return; }
+  const stop = m => { res.textContent = m; res.scrollIntoView({block:"center"}); };
+  if(!theme) return stop("اختار المناسبة من أول خانة فوق");
+  if(!norm(pw)) return stop("الكلمة السرية لازم يكون فيها حروف أو أرقام");
+  if(!msg) return stop("اكتب الرسالة");
+  if(!window.crypto || !crypto.subtle) return stop("افتح الصفحة من لينك جيت هاب اللي بيبدأ بـ https");
+  if(typeof CompressionStream === "undefined") return stop("المتصفح قديم، حدّثه وجرب تاني");
   const spUrl = $("spot").value.trim(), sp = spotifyUri(spUrl);
   if(spUrl && !sp){ res.textContent = "لينك سبوتيفاي مش مظبوط"; return; }
   const ttUrl = $("tt").value.trim(), tt = tiktokId(ttUrl);
   if(ttUrl && !tt){ res.textContent = "لينك تيك توك مش مظبوط"; return; }
   btn.disabled = true; copy.style.display = "none";
+  if($("linkbox")) $("linkbox").remove();
   res.textContent = "بعمل اللينك...";
   try{
     const pf = $("photofile").files[0];
@@ -239,9 +251,20 @@ async function make(){
     res.textContent = "اللينك جاهز (" + link.length + " حرف)" + (link.length > 30000 ? "\nاللينك طويل بسبب الصور، جربه الأول قبل ما تبعته" : "");
     copy.style.display = "block";
     copy.textContent = "انسخ اللينك";
-    copy.onclick = () => navigator.clipboard.writeText(link)
-      .then(() => copy.textContent = "اتنسخ")
-      .catch(() => prompt("انسخ اللينك من هنا", link));
+    let out = $("linkbox");
+    if(!out){
+      out = document.createElement("textarea");
+      out.id = "linkbox"; out.className = "fi"; out.dir = "ltr"; out.rows = 4; out.readOnly = true;
+      copy.after(out);
+    }
+    out.value = link;
+    copy.onclick = async () => {
+      out.focus(); out.select(); out.setSelectionRange(0, link.length);
+      let ok = false;
+      try{ ok = document.execCommand("copy"); }catch(e){}
+      if(!ok) try{ await navigator.clipboard.writeText(link); ok = true; }catch(e){}
+      copy.textContent = ok ? "اتنسخ ✓" : "دوس مطوّل على اللينك اللي تحت وانسخه";
+    };
   }catch(e){
     res.textContent = "حصلت مشكلة: " + e.message;
   }
@@ -254,7 +277,8 @@ let THEME_KEY = "xmas", BLOB = "", opening = false;
 function showViewer(){
   const h = location.hash.slice(1), i = h.indexOf("~");
   let k = i > 0 ? h.slice(0,i) : "xmas";
-  BLOB = i > 0 ? h.slice(i+1) : h;
+  /* تنضيف اللينك من أي حروف زيادة بتضيفها التطبيقات */
+  BLOB = (i > 0 ? h.slice(i+1) : h).replace(/%[0-9A-Fa-f]{2}/g,"").replace(/[^A-Za-z0-9_-]/g,"");
   if(!THEMES[k]) k = "love"; /* اللينكات القديمة */
   THEME_KEY = k;
   const t = THEMES[k];
@@ -273,18 +297,52 @@ function showViewer(){
     </div>`;
 }
 
+/* ====== الصوت: مرة واحدة، ببطء، بأحسن صوت متاح ====== */
 /* لازم يتنده وقت الضغطة علشان الموبايل يسمح بالصوت بعدين */
 function unlockVoice(){
-  if(window.speechSynthesis) speechSynthesis.speak(new SpeechSynthesisUtterance(" "));
-}
-function sayName(name){
-  if(!name || !window.speechSynthesis) return;
-  const ar = /[\u0600-\u06FF]/.test(name);
-  const u = new SpeechSynthesisUtterance((ar ? "هالو " : "Hello ") + name);
-  u.lang = ar ? "ar-EG" : "en-US";
-  u.volume = 1; u.rate = .85;
-  speechSynthesis.cancel();
+  if(!window.speechSynthesis) return;
+  const u = new SpeechSynthesisUtterance(" ");
+  u.volume = 0;
   speechSynthesis.speak(u);
+  speechSynthesis.getVoices();
+}
+function loadVoices(){
+  return new Promise(resolve => {
+    const have = speechSynthesis.getVoices();
+    if(have.length) return resolve(have);
+    let done = false;
+    const fin = () => { if(done) return; done = true; resolve(speechSynthesis.getVoices()); };
+    if(speechSynthesis.addEventListener) speechSynthesis.addEventListener("voiceschanged", fin, {once:true});
+    setTimeout(fin, 1500);
+  });
+}
+function pickVoice(voices, lang){
+  const base = lang.slice(0,2).toLowerCase();
+  const tag = v => v.lang.toLowerCase().replace("_","-");
+  const score = v => {
+    const n = v.name.toLowerCase();
+    let s = 0;
+    if(/natural|neural|online/.test(n)) s += 6;
+    if(/google/.test(n)) s += 4;
+    if(/premium|enhanced|siri/.test(n)) s += 4;
+    if(tag(v) === lang.toLowerCase()) s += 2;
+    if(/compact|espeak/.test(n)) s -= 4;
+    return s;
+  };
+  return voices.filter(v => tag(v).startsWith(base)).sort((a,b) => score(b) - score(a))[0] || null;
+}
+async function sayName(name){
+  if(!name || !window.speechSynthesis) return;
+  try{
+    const ar = /[\u0600-\u06FF]/.test(name);
+    const lang = ar ? "ar-EG" : "en-US";
+    const v = pickVoice(await loadVoices(), lang);
+    const u = new SpeechSynthesisUtterance((ar ? "هالو " : "Hello ") + name);
+    if(v){ u.voice = v; u.lang = v.lang; } else u.lang = lang;
+    u.volume = 1; u.rate = .7; u.pitch = 1;
+    speechSynthesis.cancel();
+    speechSynthesis.speak(u);
+  }catch(e){}
 }
 
 async function tryTyped(){
@@ -351,12 +409,7 @@ function build(d){
   if(d.pn || d.ph){
     const hello = mk("div","hello");
     if(!d.ph) hello.style.minHeight = "0";
-    if(d.pn){
-      hello.append(mk("strong","", d.pn));
-      const again = mk("button","fb ghost","🔊 اسمع تاني");
-      again.onclick = () => sayName(d.pn);
-      hello.append(again);
-    }
+    if(d.pn) hello.append(mk("strong","", (/[\u0600-\u06FF]/.test(d.pn) ? "هالو " : "Hello ") + d.pn));
     page.append(hello);
   }
   const hero = mk("div","hero"); hero.style.marginTop = "24px";
@@ -405,9 +458,14 @@ function build(d){
 
 async function openIt(pw){
   if(opening) return true;
+  if(!window.crypto || !crypto.subtle || typeof DecompressionStream === "undefined"){
+    $("err").textContent = "المتصفح ده مش مناسب، حدّثه أو افتح اللينك من كروم أو سفاري"; return true;
+  }
+  let all;
+  try{ all = unb64(BLOB); }catch(e){ all = null; }
+  if(!all || all.length < 44){ $("err").textContent = "اللينك مقطوع، ابعته تاني"; return true; }
   let d;
   try{
-    const all = unb64(BLOB);
     const plain = await crypto.subtle.decrypt({name:"AES-GCM", iv:all.slice(16,28)}, await getKey(pw, all.slice(0,16)), all.slice(28));
     d = JSON.parse(dec.decode(await pipe(new DecompressionStream("gzip"), new Uint8Array(plain))));
   }catch(e){ return false; }
