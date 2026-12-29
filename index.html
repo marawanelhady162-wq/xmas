@@ -48,14 +48,14 @@ h1,h2{margin:0}
 @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,255,255,.5)}100%{box-shadow:0 0 0 24px rgba(255,255,255,0)}}
 .cerr{min-height:24px;margin-top:10px;color:#ffd7d7}
 
-/* صورة الشخص: بمقاسها الطبيعي من غير قص، صغيرة وفي النص */
-.photobox{display:flex;justify-content:center}
-.photobox img{display:block;width:auto;height:auto;max-width:78%;max-height:340px;border-radius:18px;box-shadow:0 14px 36px rgba(0,0,0,.5);border:2px solid rgba(255,255,255,.18)}
-.hello{text-align:center;display:flex;flex-direction:column;align-items:center;margin-top:16px}
+/* صورة الشخص في الخلفية */
+#photo{position:fixed;inset:0;z-index:0;display:none;background-size:cover;background-position:center top}
+#photo::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.15),rgba(0,0,0,.55) 55%,rgba(0,0,0,.85))}
+.hello{text-align:center;min-height:42vh;display:flex;flex-direction:column;justify-content:flex-end;align-items:center}
 .hello strong{font-size:44px;font-family:'Amiri',serif;text-shadow:0 4px 20px rgba(0,0,0,.7)}
 .hello button{width:auto;padding:8px 20px;font-size:14px}
 
-/* زينة الكريسماس */
+/* زينة الكريسماس: ثابتة ومترتبة */
 #decor{position:fixed;inset:0;z-index:55;pointer-events:none}
 .trees{position:absolute;bottom:0;left:0;right:0;display:flex;justify-content:space-between;align-items:flex-end;padding:0 8px}
 .trees svg{width:17vw;max-width:96px}
@@ -66,7 +66,7 @@ h1,h2{margin:0}
 .fall{position:fixed;top:-30px;z-index:56;pointer-events:none;animation:fall linear infinite;opacity:.55}
 @keyframes fall{to{transform:translateY(115vh)}}
 
-/* الانترو */
+/* الانترو: النصين بيقفلوا على بعض */
 #intro{position:fixed;inset:0;z-index:100;display:none;align-items:center;justify-content:center;direction:ltr;background:#08090c;transition:opacity .9s}
 #intro span{font-family:'Montserrat',sans-serif;font-weight:900;font-size:clamp(36px,11vw,90px);letter-spacing:2px;transform:translateX(-110vw);transition:transform 1.4s cubic-bezier(.7,0,.2,1)}
 #intro span+span{transform:translateX(110vw);color:#ecd59a}
@@ -76,6 +76,7 @@ h1,h2{margin:0}
 </head>
 <body>
 <div class="brand">MARTOVA <b>EVENTS</b></div>
+<div id="photo"></div>
 <div id="cover"></div>
 <div id="page"></div>
 <div id="decor"></div>
@@ -182,7 +183,7 @@ function showMaker(){
       <h2>اعمل لينك جديد</h2>
       ${field("المناسبة", `<select id="theme" class="fi" onchange="applyTheme(this.value)"><option value="">اختار المناسبة</option>${Object.keys(THEMES).map(k=>`<option value="${k}">${THEMES[k].n}</option>`).join("")}</select>`)}
       ${field("اسم الشخص (الموقع هينطقه)", `<input id="person" class="fi" placeholder="مثلاً: Fox">`)}
-      ${field("صورته (هتظهر بمقاسها الطبيعي)", `<input id="photofile" class="fi" type="file" accept="image/*">`)}
+      ${field("صورته (هتظهر في الخلفية)", `<input id="photofile" class="fi" type="file" accept="image/*">`)}
       ${field("الكلمة السرية", `<input id="pw" class="fi" placeholder="حروف أو أرقام">`)}
       ${field("العنوان (اختياري)", `<input id="title" class="fi">`)}
       ${field("الرسالة", `<textarea id="msg" class="fi" rows="6" placeholder="اكتب رسالتك هنا"></textarea>`)}
@@ -218,7 +219,7 @@ async function make(){
   res.textContent = "بعمل اللينك...";
   try{
     const pf = $("photofile").files[0];
-    const ph = pf ? await shrinkImage(pf, 800, .7) : "";
+    const ph = pf ? await shrinkImage(pf, 700, .55) : "";
     const files = Array.from($("img").files).slice(0,6);
     const caps = $("caps").value.split("|").map(x=>x.trim());
     const imgs = [];
@@ -254,7 +255,7 @@ function showViewer(){
   const h = location.hash.slice(1), i = h.indexOf("~");
   let k = i > 0 ? h.slice(0,i) : "xmas";
   BLOB = i > 0 ? h.slice(i+1) : h;
-  if(!THEMES[k]) k = "love";
+  if(!THEMES[k]) k = "love"; /* اللينكات القديمة */
   THEME_KEY = k;
   const t = THEMES[k];
   applyTheme(k, true);
@@ -272,6 +273,7 @@ function showViewer(){
     </div>`;
 }
 
+/* لازم يتنده وقت الضغطة علشان الموبايل يسمح بالصوت بعدين */
 function unlockVoice(){
   if(window.speechSynthesis) speechSynthesis.speak(new SpeechSynthesisUtterance(" "));
 }
@@ -343,17 +345,18 @@ function build(d){
   const t = THEMES[THEME_KEY];
   page.innerHTML = "";
   if(d.ph){
-    const pb = mk("div","photobox");
-    const pim = mk("img"); pim.src = d.ph; pim.alt = "";
-    pb.append(pim);
-    page.append(pb);
+    $("photo").style.backgroundImage = `url("${d.ph.replace(/["\\\n]/g,"")}")`;
+    $("photo").style.display = "block";
   }
-  if(d.pn){
+  if(d.pn || d.ph){
     const hello = mk("div","hello");
-    hello.append(mk("strong","", d.pn));
-    const again = mk("button","fb ghost","🔊 اسمع تاني");
-    again.onclick = () => sayName(d.pn);
-    hello.append(again);
+    if(!d.ph) hello.style.minHeight = "0";
+    if(d.pn){
+      hello.append(mk("strong","", d.pn));
+      const again = mk("button","fb ghost","🔊 اسمع تاني");
+      again.onclick = () => sayName(d.pn);
+      hello.append(again);
+    }
     page.append(hello);
   }
   const hero = mk("div","hero"); hero.style.marginTop = "24px";
