@@ -12,12 +12,12 @@ html,body{margin:0;min-height:100%}
 body{font-family:'Cairo',system-ui,sans-serif;background:radial-gradient(circle at 50% 25%,var(--bg1),var(--bg2) 80%) fixed;color:#fff;overflow-x:hidden}
 .brand{position:fixed;top:12px;left:18px;z-index:60;direction:ltr;font-family:'Montserrat',sans-serif;font-weight:900;font-size:clamp(22px,6.5vw,34px);letter-spacing:2px;color:#fff;text-shadow:0 3px 16px rgba(0,0,0,.5)}
 .brand b{color:var(--accent2)}
-#page{position:relative;z-index:2;max-width:480px;margin:0 auto;padding:140px 18px 170px;display:none}
+#page{overflow-x:clip;position:relative;z-index:2;max-width:480px;margin:0 auto;padding:140px 18px 170px;display:none}
 .card{background:var(--card);border-radius:24px;padding:26px 22px;margin-top:18px;border:1px solid rgba(255,255,255,.13);box-shadow:0 18px 44px rgba(0,0,0,.3);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
 h1,h2{margin:0}
 .hero{text-align:center}
 .hero h1{font-family:'Amiri',serif;font-size:42px;color:var(--accent2)}
-.msgtext{font-family:'Amiri',serif;font-size:23px;line-height:2.1;white-space:pre-wrap;word-break:break-word}
+.msgtext{font-family:'Cairo',sans-serif;font-weight:700;font-size:24px;line-height:2;white-space:pre-wrap;word-break:break-word}
 .dateline{text-align:center;color:var(--accent2);margin-bottom:12px}
 .label{text-align:center;color:var(--accent2);font-weight:700;margin-top:38px;font-family:'Amiri',serif;font-size:28px}
 .counter{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
@@ -61,11 +61,11 @@ h1,h2{margin:0}
 .paper .dateline{color:#8a6a28}
 
 /* الصور: بتتقلب ورا بعض */
-.stack{position:relative;width:min(300px,78vw);aspect-ratio:3/4;margin:20px auto 0;touch-action:pan-y;cursor:pointer}
-.sc{position:absolute;inset:0;background:var(--paper);padding:8px 8px 36px;border-radius:12px;box-shadow:0 14px 30px rgba(0,0,0,.45);transition:transform .8s cubic-bezier(.6,0,.2,1),opacity .8s;transform-origin:left center}
+.stack{position:relative;width:min(240px,60vw);aspect-ratio:3/4;margin:20px auto 0;touch-action:pan-y;cursor:pointer}
+.sc{position:absolute;inset:0;background:var(--paper);padding:8px 8px 36px;border-radius:12px;box-shadow:0 14px 30px rgba(0,0,0,.45);transition:transform .8s cubic-bezier(.6,0,.2,1),opacity .8s;}
 .sc img{width:100%;height:100%;object-fit:cover;border-radius:8px;display:block}
 .sc span{position:absolute;bottom:9px;left:0;right:0;text-align:center;font-size:14px;color:var(--ink)}
-.sc.gone{transform:perspective(900px) rotateY(-115deg) translateX(-30px);opacity:0;pointer-events:none}
+.sc.gone span{visibility:hidden}
 .cnt{text-align:center;margin-top:16px;font-family:'Cormorant Garamond',serif;letter-spacing:3px;color:var(--accent2);font-size:20px}
 .hint{text-align:center;font-size:13px;opacity:.6;margin-top:4px}
 
@@ -119,6 +119,10 @@ h1,h2{margin:0}
 .dr .fi{min-width:0}.dr input[type=date]{flex:0 0 48%;padding-inline:6px}
 .dr button{flex:0 0 40px;height:44px;margin-top:8px;border-radius:12px;border:1px solid var(--accent);background:transparent;color:var(--accent2);font-size:20px;cursor:pointer}
 @media (prefers-reduced-motion:reduce){.beam,.word i,.snow{animation:none}}
+.paper{cursor:pointer}
+#reader{position:fixed;inset:0;z-index:150;display:none;overflow:auto;background:var(--paper);color:var(--ink);padding:80px 24px 40px}
+#reader .msgtext{font-size:30px;font-weight:900;max-width:640px;margin:0 auto;text-align:center}
+#reader button{position:fixed;top:14px;left:14px;width:48px;height:48px;border:0;border-radius:50%;background:var(--ink);color:#fff;font-size:22px;cursor:pointer}
 </style>
 </head>
 <body>
@@ -128,6 +132,7 @@ h1,h2{margin:0}
 <div id="top"></div>
 <div id="cover"></div>
 <div id="page"></div>
+<div id="reader"><button aria-label="اقفل" onclick="closeReader()">✕</button><div class="msgtext"></div></div>
 <div id="intro"></div>
 <script src="https://open.spotify.com/embed/iframe-api/v1" async></script>
 <script>
@@ -143,7 +148,7 @@ window.onSpotifyIframeApiReady = api => { spotifyApi = api; };
 
 const HOME = {bg1:"#15161c",bg2:"#08090c",accent:"#c9a45c",accent2:"#ecd59a"};
 const THEMES = {
-  christmas:{n:"كريسماس",bg1:"#4a0f18",bg2:"#07150f",accent:"#d8a84e",accent2:"#ffe3a3",title:"Merry Christmas",sub:"هدية صغيرة مستنياك",cd:"since",cdl:"بقالنا سوا",tag:"MERRY CHRISTMAS"},
+  christmas:{n:"كريسماس",bg1:"#4a0f18",bg2:"#07150f",accent:"#d8a84e",accent2:"#ffe3a3",title:"",sub:"هدية صغيرة مستنياك",cd:"since",cdl:"بقالنا سوا",tag:""},
   newyear:{n:"رأس السنة",bg1:"#111a33",bg2:"#05070f",accent:"#c9a45c",accent2:"#f1dc9f",title:"Happy New Year",sub:"رسالة ليك جوه",cd:"since",cdl:"بقالنا سوا",tag:"2027"},
   private:{n:"رسالة خاصة",bg1:"#2a1630",bg2:"#0a060d",accent:"#cf9a8a",accent2:"#f6d5c8",title:"رسالة خاصة",sub:"ليك إنت بس",cd:"since",cdl:"بقالنا سوا",tag:"JUST FOR YOU"}
 };
@@ -372,7 +377,7 @@ function showViewer(){
   cover.innerHTML = `
     <div class="front">
       <div class="env" id="env" onclick="openIt()"><div class="bk"></div><div class="lt"></div><div class="pk"></div><div class="fl"></div><div class="sl">M</div></div>
-      <h1>${t.title}</h1>
+      ${t.title ? `<h1>${t.title}</h1>` : ""}
       <p>${t.sub}</p>
       ${locked ? `<input id="pw" class="fi" type="password" placeholder="اكتب الباسورد" style="text-align:center" onkeydown="if(event.key==='Enter')openIt()">` : ""}
       <button class="fb" onclick="openIt()">افتح الرسالة</button>
@@ -458,11 +463,14 @@ function stackOf(items){
     cards.forEach((c,i)=>{
       c.classList.toggle("gone", i < cur);
       const k = i - cur;
-      c.style.zIndex = n - i;
+      c.style.zIndex = k >= 0 ? 100 - i : i;
       if(k >= 0){
         c.style.transform = `translateY(${Math.min(k,3)*7}px) rotate(${k ? (k%2 ? 1 : -1)*Math.min(k,3)*2 : 0}deg) scale(${1-Math.min(k,3)*.03})`;
         c.style.opacity = k > 3 ? 0 : 1;
-      } else c.style.transform = "";
+      } else {
+        c.style.transform = `translateX(-36%) rotate(${-8 - (i%3)*3}deg) scale(.74)`;
+        c.style.opacity = 1;
+      }
     });
     cnt.textContent = (Math.min(cur,n-1)+1) + " / " + n;
   };
@@ -474,6 +482,14 @@ function stackOf(items){
   wrap.append(st, cnt, hint);
   return wrap;
 }
+
+function openReader(text){
+  const r = $("reader");
+  r.querySelector(".msgtext").textContent = text;
+  r.style.display = "block"; r.scrollTop = 0;
+  document.body.style.overflow = "hidden";
+}
+function closeReader(){ $("reader").style.display = "none"; document.body.style.overflow = ""; }
 
 function build(d){
   const t = THEMES[THEME_KEY];
@@ -489,11 +505,13 @@ function build(d){
   }
   const hero = mk("div","hero rv"); hero.style.marginTop = "12px";
   hero.append(mk("h1","", d.t || t.title));
-  page.append(hero);
+  if(d.t || t.title) page.append(hero);
 
   const paper = mk("div","paper rv");
   paper.append(mk("div","msgtext", d.m));
-  page.append(paper);
+  if(!(d.t || t.title)) paper.style.marginTop = "12px";
+  paper.onclick = () => openReader(d.m);
+  page.append(paper, mk("div","hint","اضغط على الرسالة تفتح على الشاشة كلها"));
 
   if(d.im && d.im.length){
     page.append(mk("div","label rv","ذكرياتنا سوا"));
@@ -517,7 +535,6 @@ function build(d){
     page.append(box);
   }
   if(d.s){
-    page.append(mk("div","label rv","أغنيتك"));
     const box = mk("div","embed rv"); page.append(box);
     mountSpotify(box, d.s, d.st || 0);
   }
