@@ -34,7 +34,7 @@ function fileInput(id, label, many){
 fileInput("photofile", "صورة الشخص (هتبقى الخلفية)", false);
 fileInput("img", "صور تانية (لحد 6، اختارهم مع بعض)", true);
 if($("spot")){
-  $("spot").previousElementSibling.textContent = "لينك أغنية (يوتيوب أحسن، بتشتغل 50 ثانية)";
+  $("spot").previousElementSibling.textContent = "لينك أغنية (يوتيوب أحسن، بتشتغل دقيقة تقريباً)";
 }
 
 make = async function(){
@@ -53,21 +53,28 @@ make = async function(){
   if($("linkbox")) $("linkbox").remove();
   try{
     res.textContent = "برفع الصور...";
-    const person = $("photofile").files[0];
+    const person = theme === "private" ? $("photofile").files[0] : null;
     const ph = person ? await upload(person) : "";
     const caps = $("caps").value.split("|").map(x=>x.trim());
     const im = [];
     for(const f of $("img").files) im.push({d: await upload(f), c: caps[im.length]||""});
-    const data = {
+    syncDates();
+    const tl = $("tl").value.split("\n").map(l=>l.split("|").map(x=>x.trim())).filter(a=>a[0]||a[1]).map(a=>({d:a[0], t:a[1]||""}));
+    let data = {
       pn: $("person").value.trim(), ph, t: $("title").value, m: msg, im, s: sp, yt,
       st: Number($("start").value)||0, tt, dt: $("date").value, sp: $("surp").value,
-      sm: $("surpmsg").value, u: $("unlock").value
+      sm: $("surpmsg").value, u: $("unlock").value, tl
     };
+    const pass = $("pass").value.trim();
+    if(pass){
+      const packed = await pipe(new CompressionStream("gzip"), enc.encode(JSON.stringify(data)));
+      data = {z: b64(await lock(packed, pass))};
+    }
     const id = newId();
     const { error } = await sb.from("gifts").insert({id, data});
     if(error) throw new Error("الهدية ماتحفظتش: " + error.message);
     const link = location.href.split("#")[0] + "#" + theme + "~" + id;
-    res.textContent = "اللينك جاهز";
+    res.textContent = pass ? "اللينك جاهز، وعليه باسورد" : "اللينك جاهز";
     const out = document.createElement("textarea");
     out.id = "linkbox"; out.className = "fi"; out.dir = "ltr"; out.rows = 3; out.readOnly = true; out.value = link;
     copy.after(out);
@@ -84,24 +91,42 @@ make = async function(){
 };
 
 /* فتح اللينك القصير، واللينكات القديمة لسه شغالة */
+let giftLoad = null;
+function loadGift(){
+  if(BLOB.length !== 12) return Promise.resolve(true);
+  if(!giftLoad) giftLoad = (async () => {
+    try{
+      const { data, error } = await sb.rpc("get_gift", {gid: BLOB});
+      if(error || !data) throw new Error("no gift");
+      BLOB = data.z || b64(await pipe(new CompressionStream("gzip"), enc.encode(JSON.stringify(data))));
+      if(data.z && !$("pw")){
+        const pw = document.createElement("input");
+        pw.id = "pw"; pw.className = "fi"; pw.type = "password"; pw.placeholder = "اكتب الباسورد"; pw.style.textAlign = "center";
+        pw.onkeydown = e => { if(e.key === "Enter") openIt(); };
+        cover.querySelector(".front .fb").before(pw);
+      }
+      return true;
+    }catch(e){
+      giftLoad = null;
+      $("err").textContent = "مش قادر أجيب الهدية، جرب تاني";
+      return false;
+    }
+  })();
+  return giftLoad;
+}
 const openOld = openIt;
 openIt = async function(){
-  if(BLOB.length === 12){
-    unlockVoice();
-    const { data, error } = await sb.rpc("get_gift", {gid: BLOB});
-    if(error || !data){ $("err").textContent = "مش قادر أجيب الهدية، جرب تاني"; return; }
-    BLOB = b64(await pipe(new CompressionStream("gzip"), enc.encode(JSON.stringify(data))));
-  }
-  return openOld();
+  unlockVoice();
+  if(await loadGift()) return openOld();
 };
+if(location.hash.length > 1) loadGift();
 
-/* أغنية يوتيوب: بتشتغل 50 ثانية من الثانية اللي اخترتها */
+/* أغنية يوتيوب: من الثانية اللي اخترتها */
 const buildOld = build;
 build = function(d){
   buildOld(d);
   if(!d.yt || !/^[A-Za-z0-9_-]{11}$/.test(d.yt)) return;
   const start = Math.max(0, d.st || 0);
-  const label = mk("div", "label", "أغنيتك");
   const box = mk("div", "embed");
   const f = document.createElement("iframe");
   f.src = "https://www.youtube.com/embed/" + d.yt + "?start=" + start + "&end=" + (start + SONG_SECONDS) + "&autoplay=1&playsinline=1&rel=0&modestbranding=1";
@@ -109,7 +134,6 @@ build = function(d){
   f.style.height = "220px";
   box.append(f);
   const ref = (page.querySelector(".embed.tt") || {}).previousSibling || page.querySelector("button.fb");
-  page.insertBefore(label, ref || null);
   page.insertBefore(box, ref || null);
 };
 
@@ -141,30 +165,3 @@ sayName = async function(name){
   speechSynthesis.cancel();
   speechSynthesis.speak(u);
 };
-
-/* الصور تكبر لما تدوس عليها */
-(function(){
-  const st = document.createElement("style");
-  st.textContent = `
-    #zoom{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.95);display:none;overflow:auto;-webkit-overflow-scrolling:touch}
-    #zoom img{flex:none;margin:auto;max-width:100%;max-height:100vh;touch-action:pinch-zoom pan-x pan-y}
-    #zoom.big img{max-width:none;max-height:none;width:250%}
-    #zoom button{position:fixed;top:14px;right:14px;z-index:201;width:44px;height:44px;border-radius:50%;border:0;font-size:22px;background:#fff;color:#000}
-    .gallery img{cursor:zoom-in}`;
-  document.head.appendChild(st);
-  const z = document.createElement("div");
-  z.id = "zoom";
-  z.innerHTML = '<button>✕</button><img alt="">';
-  document.body.appendChild(z);
-  const zi = z.querySelector("img");
-  z.querySelector("button").onclick = e => { e.stopPropagation(); z.style.display = "none"; z.classList.remove("big"); };
-  zi.onclick = () => z.classList.toggle("big");
-  document.addEventListener("click", e => {
-    const im = e.target.closest(".gallery img");
-    if(!im) return;
-    zi.src = im.src;
-    z.classList.remove("big");
-    z.style.display = "flex";
-    z.scrollTop = 0;
-  });
-})();
