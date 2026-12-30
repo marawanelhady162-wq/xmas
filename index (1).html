@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Martova Events</title>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cormorant+Garamond:wght@500;700&family=Cairo:wght@400;700;900&family=Montserrat:wght@900&display=swap" rel="stylesheet">
+<style>
+:root{--bg1:#15161c;--bg2:#08090c;--card:rgba(255,255,255,.06);--accent:#c9a45c;--accent2:#ecd59a}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%}
+body{font-family:'Cairo',system-ui,sans-serif;background:linear-gradient(180deg,var(--bg1),var(--bg2)) fixed;color:#fff;overflow-x:hidden}
+.brand{position:absolute;top:18px;left:18px;z-index:60;direction:ltr;font-family:'Montserrat',sans-serif;font-weight:900;font-size:clamp(22px,6.5vw,34px);letter-spacing:2px;color:#fff;text-shadow:0 3px 16px rgba(0,0,0,.5)}
+.brand b{color:var(--accent2)}
+#page{position:relative;z-index:2;max-width:480px;margin:0 auto;padding:88px 18px 170px;display:none}
+.card{background:var(--card);border-radius:24px;padding:26px 22px;margin-top:18px;border:1px solid rgba(255,255,255,.13);box-shadow:0 18px 44px rgba(0,0,0,.3);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+h1,h2{margin:0}
+.hero{text-align:center}
+.hero h1{font-family:'Amiri',serif;font-size:42px;color:var(--accent2)}
+.msgtext{font-family:'Amiri',serif;font-size:23px;line-height:2.1;white-space:pre-wrap;word-break:break-word}
+.dateline{text-align:center;color:var(--accent2);margin-bottom:12px}
+.label{text-align:center;color:var(--accent2);font-weight:700;margin-top:34px}
+.counter{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.counter div{background:rgba(255,255,255,.08);border-radius:14px;padding:14px 2px;text-align:center}
+.counter b{display:block;font-family:'Cormorant Garamond',serif;font-size:30px;line-height:1}
+.counter span{font-size:12px;opacity:.8}
+.gallery{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+.gallery.one{grid-template-columns:1fr}
+.gallery figure{margin:0;background:var(--card);border-radius:20px;padding:8px}
+.gallery img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:14px;display:block}
+.gallery figcaption{text-align:center;font-size:14px;padding:8px 4px}
+.embed{margin-top:14px;display:flex;justify-content:center}
+.embed iframe{width:100%;border:0;border-radius:18px}
+.embed.tt iframe{max-width:340px;height:600px;background:#000}
+.fb{width:100%;padding:15px;font-size:17px;font-weight:900;border:0;border-radius:14px;margin-top:12px;font-family:inherit;cursor:pointer;color:#221800;background:linear-gradient(135deg,var(--accent),var(--accent2))}
+.ghost{background:transparent;color:var(--accent2);border:1px solid var(--accent)}
+.fi{width:100%;padding:13px;font-size:16px;border:1px solid rgba(255,255,255,.16);border-radius:12px;margin-top:8px;font-family:inherit;background:rgba(255,255,255,.95);color:#1c1c22}
+.lb{display:block;margin-top:18px;font-weight:700;font-size:15px}
+.surprisemsg{text-align:center;font-family:'Amiri',serif;font-size:26px;line-height:2;margin-top:22px;color:var(--accent2)}
+
+#cover{position:fixed;inset:0;z-index:50;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;overflow:auto}
+#cover .front{position:relative;z-index:5;width:min(360px,86vw)}
+#cover h1{font-family:'Amiri',serif;font-size:44px}
+#cover p{margin:8px 0 0;opacity:.85}
+.icon{font-size:52px;margin-bottom:8px}
+.cerr{min-height:24px;margin-top:10px;color:#ffd7d7}
+
+/* صورة الشخص في الخلفية */
+#photo{position:fixed;inset:0;z-index:0;display:none;background-size:cover;background-position:center top}
+#photo::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.15),rgba(0,0,0,.55) 55%,rgba(0,0,0,.85))}
+.hello{text-align:center;min-height:42vh;display:flex;flex-direction:column;justify-content:flex-end;align-items:center}
+.hello strong{font-size:44px;font-family:'Amiri',serif;text-shadow:0 4px 20px rgba(0,0,0,.7)}
+
+/* زينة الكريسماس: ثابتة ومترتبة */
+#decor{position:fixed;inset:0;z-index:55;pointer-events:none}
+.trees{position:absolute;bottom:0;left:0;right:0;display:flex;justify-content:space-between;align-items:flex-end;padding:0 8px}
+.trees svg{width:17vw;max-width:96px}
+.lights{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-around}
+.lights i{width:8px;height:8px;border-radius:50%;background:var(--accent2);box-shadow:0 0 12px 2px var(--accent2);animation:twk 2s ease-in-out infinite alternate}
+.lights i:nth-child(even){animation-delay:1s}
+@keyframes twk{from{opacity:.3}to{opacity:1}}
+.fall{position:fixed;top:-30px;z-index:56;pointer-events:none;animation:fall linear infinite;opacity:.55}
+@keyframes fall{to{transform:translateY(115vh)}}
+
+/* الانترو: النصين بيقفلوا على بعض */
+#intro{position:fixed;inset:0;z-index:100;display:none;align-items:center;justify-content:center;direction:ltr;background:#08090c;transition:opacity .9s}
+#intro span{font-family:'Montserrat',sans-serif;font-weight:900;font-size:clamp(36px,11vw,90px);letter-spacing:2px;transform:translateX(-110vw);transition:transform 1.4s cubic-bezier(.7,0,.2,1)}
+#intro span+span{transform:translateX(110vw);color:#ecd59a}
+#intro.close span{transform:none}
+#intro.out{opacity:0;pointer-events:none}
+</style>
+</head>
+<body>
+<div class="brand">MARTOVA <b>EVENTS</b></div>
+<div id="photo"></div>
+<div id="cover"></div>
+<div id="page"></div>
+<div id="decor"></div>
+<div id="intro"><span>MAR</span><span>TOVA</span></div>
+<script src="https://open.spotify.com/embed/iframe-api/v1" async></script>
+<script>
+const enc = new TextEncoder(), dec = new TextDecoder();
+const $ = id => document.getElementById(id);
+const cover = $("cover"), page = $("page");
+/* أي خطأ يظهر على الشاشة */
+window.addEventListener("error", e => {
+  const box = $("result") || $("err");
+  if(box && e.message) box.textContent = "خطأ: " + e.message + " (سطر " + e.lineno + ")";
+});
+let spotifyApi = null;
+window.onSpotifyIframeApiReady = api => { spotifyApi = api; };
+
+const HOME = {bg1:"#15161c",bg2:"#08090c",accent:"#c9a45c",accent2:"#ecd59a"};
+const THEMES = {
+  xmas:{n:"كريسماس",bg1:"#0c3527",bg2:"#04140e",accent:"#c9a45c",accent2:"#f1dc9f",icon:"🎄",title:"Merry Christmas",sub:"دوس وافتح الهدية",cd:"until",cdl:"باقي على الكريسماس"},
+  newyear:{n:"رأس السنة",bg1:"#111a33",bg2:"#05070f",accent:"#c9a45c",accent2:"#f1dc9f",icon:"🎆",title:"Happy New Year",sub:"دوس وافتح الهدية",cd:"until",cdl:"باقي على السنة الجديدة"},
+  birthday:{n:"عيد ميلاد",bg1:"#2e1545",bg2:"#10061a",accent:"#e58bb8",accent2:"#ffd0e6",icon:"🎂",title:"Happy Birthday",sub:"في مفاجأة مستنياك",cd:"until",cdl:"باقي على عيد الميلاد"},
+  love:{n:"عيد حب",bg1:"#470c1f",bg2:"#1a040b",accent:"#e8738c",accent2:"#ffc7d1",icon:"❤️",title:"Happy Valentine",sub:"رسالة من القلب",cd:"since",cdl:"سوا من"},
+  eid:{n:"عيد سعيد",bg1:"#0d3b4a",bg2:"#04151b",accent:"#d9ae4c",accent2:"#ffe29a",icon:"🌙",title:"عيد سعيد",sub:"كل سنة وانت طيب",cd:"until",cdl:"باقي على العيد"},
+  ramadan:{n:"رمضان كريم",bg1:"#1d1650",bg2:"#080520",accent:"#e0b341",accent2:"#ffe58a",icon:"🏮",title:"رمضان كريم",sub:"رمضان كريم عليك",cd:"until",cdl:"باقي على رمضان"}
+};
+
+function tree(){
+  return `<svg viewBox="0 0 120 170"><rect x="54" y="142" width="12" height="28" fill="#5d3b1e"/><g fill="#1f7a52"><polygon points="60,18 94,66 26,66"/><polygon points="60,46 102,104 18,104"/><polygon points="60,80 112,146 8,146"/></g><polygon points="60,2 64,13 76,13 66,20 70,31 60,24 50,31 54,20 44,13 56,13" fill="#f1dc9f"/><g fill="#f1dc9f"><circle cx="50" cy="58" r="3"/><circle cx="72" cy="94" r="3"/><circle cx="42" cy="126" r="3"/><circle cx="82" cy="132" r="3"/></g></svg>`;
+}
+
+/* snow = true عند المستلم بس */
+function applyTheme(k, snow){
+  const t = THEMES[k] || HOME, r = document.documentElement.style;
+  ["bg1","bg2","accent","accent2"].forEach(v => r.setProperty("--"+v, t[v]));
+  document.querySelectorAll(".fall").forEach(e => e.remove());
+  const decor = $("decor");
+  decor.innerHTML = "";
+  if(k !== "xmas") return;
+  decor.innerHTML = `<div class="lights">${"<i></i>".repeat(11)}</div><div class="trees">${tree()}${tree()}</div>`;
+  if(!snow) return;
+  for(let i=0;i<14;i++){
+    const s = document.createElement("div");
+    s.className = "fall"; s.textContent = "❄";
+    s.style.left = (i*7+3)+"vw";
+    s.style.fontSize = (10+(i%3)*4)+"px";
+    s.style.animationDuration = (10+(i%4)*3)+"s";
+    s.style.animationDelay = -(i*1.7)+"s";
+    document.body.appendChild(s);
+  }
+}
+
+/* ====== ضغط اللينك ====== */
+const b64 = b => {
+  let s=""; const u=new Uint8Array(b);
+  for(let i=0;i<u.length;i+=8192) s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));
+  return btoa(s).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+};
+const unb64 = s => Uint8Array.from(atob(s.replace(/-/g,"+").replace(/_/g,"/")), c => c.charCodeAt(0));
+async function pipe(stream, bytes){
+  const w = stream.writable.getWriter();
+  w.write(bytes).catch(()=>{}); w.close().catch(()=>{});
+  return new Uint8Array(await new Response(stream.readable).arrayBuffer());
+}
+function spotifyUri(url){
+  const m = (url||"").match(/open\.spotify\.com\/(?:intl-[a-z]+\/)?(track|album|playlist|episode)\/([A-Za-z0-9]+)/);
+  return m ? "spotify:"+m[1]+":"+m[2] : "";
+}
+function tiktokId(url){
+  const m = (url||"").match(/tiktok\.com\/@[^\/]+\/video\/(\d+)/);
+  return m ? m[1] : "";
+}
+
+/* ====== صفحة صنع اللينك ====== */
+function showMaker(){
+  $("decor").style.zIndex = 1;
+  page.style.display = "block";
+  applyTheme("");
+  const field = (label, html) => `<label class="lb">${label}</label>${html}`;
+  page.innerHTML = `
+    <div class="card">
+      <h2>اعمل لينك جديد</h2>
+      ${field("المناسبة", `<select id="theme" class="fi" onchange="applyTheme(this.value)"><option value="">اختار المناسبة</option>${Object.keys(THEMES).map(k=>`<option value="${k}">${THEMES[k].n}</option>`).join("")}</select>`)}
+      ${field("اسم الشخص (هيتقال بالصوت)", `<input id="person" class="fi" placeholder="مثلاً: Fox">`)}
+      ${field("اسم ملف صورته على جيت هاب", `<input id="photofile" class="fi" dir="ltr" placeholder="me.jpg">`)}
+      ${field("العنوان (اختياري)", `<input id="title" class="fi">`)}
+      ${field("الرسالة", `<textarea id="msg" class="fi" rows="6" placeholder="اكتب رسالتك هنا"></textarea>`)}
+    </div>
+    <div class="card">
+      <h2>إضافات (اختياري)</h2>
+      ${field("التاريخ", `<input id="date" class="fi" type="datetime-local">`)}
+      ${field("أسماء صور تانية (لحد 6) وبينهم فاصلة", `<input id="img" class="fi" dir="ltr" placeholder="1.jpg, 2.jpg">`)}
+      <input id="caps" class="fi" placeholder="تعليق لكل صورة، وافصل بينهم بعلامة |">
+      ${field("لينك أغنية من سبوتيفاي", `<input id="spot" class="fi" dir="ltr">`)}
+      ${field("تبدأ من الثانية رقم", `<input id="start" class="fi" type="number" min="0" value="0">`)}
+      ${field("لينك فيديو تيك توك", `<input id="tt" class="fi" dir="ltr">`)}
+      ${field("المفاجأة في الآخر", `<select id="surp" class="fi"><option value="1">زرار في حاجة كمان</option><option value="0">من غير مفاجأة</option></select>`)}
+      <input id="surpmsg" class="fi" placeholder="كلمة المفاجأة">
+      ${field("يفتح من تاريخ", `<input id="unlock" class="fi" type="datetime-local">`)}
+    </div>
+    <button id="go" class="fb" onclick="make()">اعمل اللينك</button>
+    <p id="result" style="text-align:center;white-space:pre-wrap"></p>
+    <button id="copy" class="fb ghost" style="display:none">انسخ اللينك</button>`;
+}
+
+async function make(){
+  const msg = $("msg").value, theme = $("theme").value;
+  const res = $("result"), btn = $("go"), copy = $("copy");
+  const stop = m => { res.textContent = m; res.scrollIntoView({block:"center"}); };
+  if(!theme) return stop("اختار المناسبة من أول خانة فوق");
+  if(!msg) return stop("اكتب الرسالة");
+  if(typeof CompressionStream === "undefined") return stop("المتصفح قديم، حدّثه وجرب تاني");
+  const spUrl = $("spot").value.trim(), sp = spotifyUri(spUrl);
+  if(spUrl && !sp){ res.textContent = "لينك سبوتيفاي مش مظبوط"; return; }
+  const ttUrl = $("tt").value.trim(), tt = tiktokId(ttUrl);
+  if(ttUrl && !tt){ res.textContent = "لينك تيك توك مش مظبوط"; return; }
+  btn.disabled = true; copy.style.display = "none";
+  if($("linkbox")) $("linkbox").remove();
+  res.textContent = "بعمل اللينك...";
+  try{
+    const ph = $("photofile").value.trim();
+    const files = $("img").value.split(/[,،]/).map(x=>x.trim()).filter(Boolean).slice(0,6);
+    const caps = $("caps").value.split("|").map(x=>x.trim());
+    const imgs = files.map((f,i)=>({d: f, c: caps[i]||""}));
+    /* نتأكد إن كل صورة موجودة فعلاً */
+    for(const f of [ph, ...files].filter(Boolean)){
+      await new Promise((ok, no)=>{
+        const im = new Image();
+        im.onload = ok;
+        im.onerror = () => no(new Error("مش لاقي الصورة " + f + "، اتأكد من اسمها على جيت هاب"));
+        im.src = f;
+      });
+    }
+    const payload = JSON.stringify({
+      pn: $("person").value.trim(), ph, t: $("title").value, m: msg, im: imgs, s: sp,
+      st: Number($("start").value)||0, tt, dt: $("date").value, sp: $("surp").value,
+      sm: $("surpmsg").value, u: $("unlock").value
+    });
+    const packed = await pipe(new CompressionStream("gzip"), enc.encode(payload));
+    const link = location.href.split("#")[0] + "#" + theme + "~" + b64(packed);
+    res.textContent = "اللينك جاهز (" + link.length + " حرف)" + (link.length > 30000 ? "\nاللينك طويل، جربه الأول قبل ما تبعته" : "");
+    copy.style.display = "block";
+    copy.textContent = "انسخ اللينك";
+    let out = $("linkbox");
+    if(!out){
+      out = document.createElement("textarea");
+      out.id = "linkbox"; out.className = "fi"; out.dir = "ltr"; out.rows = 4; out.readOnly = true;
+      copy.after(out);
+    }
+    out.value = link;
+    copy.onclick = async () => {
+      out.focus(); out.select(); out.setSelectionRange(0, link.length);
+      let ok = false;
+      try{ ok = document.execCommand("copy"); }catch(e){}
+      if(!ok) try{ await navigator.clipboard.writeText(link); ok = true; }catch(e){}
+      copy.textContent = ok ? "اتنسخ ✓" : "دوس مطوّل على اللينك اللي تحت وانسخه";
+    };
+  }catch(e){
+    res.textContent = "حصلت مشكلة: " + e.message;
+  }
+  btn.disabled = false;
+}
+
+/* ====== غلاف المستلم ====== */
+let THEME_KEY = "xmas", BLOB = "", opening = false;
+
+function showViewer(){
+  const h = location.hash.slice(1).replace(/%7E/gi,"~"), i = h.indexOf("~");
+  let k = i > 0 ? h.slice(0,i) : "xmas";
+  /* تنضيف اللينك من أي حروف زيادة بتضيفها التطبيقات */
+  BLOB = (i > 0 ? h.slice(i+1) : h).replace(/%[0-9A-Fa-f]{2}/g,"").replace(/[^A-Za-z0-9_-]/g,"");
+  if(!THEMES[k]) k = "love"; /* اللينكات القديمة */
+  THEME_KEY = k;
+  const t = THEMES[k];
+  applyTheme(k, true);
+  cover.style.display = "flex";
+  cover.style.background = `radial-gradient(circle at 50% 30%,${t.bg1},${t.bg2} 75%)`;
+  cover.innerHTML = `
+    <div class="front">
+      <div class="icon">${t.icon}</div>
+      <h1>${t.title}</h1>
+      <p>${t.sub}</p>
+      <button class="fb" onclick="openIt()">افتح الهدية 🎁</button>
+      <div class="cerr" id="err"></div>
+    </div>`;
+}
+
+/* ====== الصوت: بأنضف صوت موجود في الموبايل ====== */
+function unlockVoice(){
+  if(!window.speechSynthesis) return;
+  const u = new SpeechSynthesisUtterance(" ");
+  u.volume = 0;
+  speechSynthesis.speak(u);
+  speechSynthesis.getVoices();
+}
+function loadVoices(){
+  return new Promise(resolve => {
+    if(speechSynthesis.getVoices().length) return resolve(speechSynthesis.getVoices());
+    setTimeout(()=>resolve(speechSynthesis.getVoices()), 1000);
+  });
+}
+function pickVoice(voices, lang){
+  const tag = v => v.lang.toLowerCase().replace("_","-");
+  const score = v => {
+    const n = v.name.toLowerCase();
+    let p = 0;
+    if(/natural|neural|online/.test(n)) p += 6;
+    if(/premium|enhanced|siri/.test(n)) p += 5;
+    if(/google/.test(n)) p += 4;
+    if(tag(v) === lang.toLowerCase()) p += 2;
+    if(/compact|espeak|eloquence/.test(n)) p -= 6;
+    return p;
+  };
+  return voices.filter(v => tag(v).startsWith(lang.slice(0,2))).sort((a,b) => score(b) - score(a))[0] || null;
+}
+async function sayName(name){
+  if(!name || !window.speechSynthesis) return;
+  const ar = /[\u0600-\u06FF]/.test(name);
+  const lang = ar ? "ar-EG" : "en-US";
+  const v = pickVoice(await loadVoices(), lang);
+  const u = new SpeechSynthesisUtterance((ar ? "هالو، " : "Hello, ") + name);
+  if(v){ u.voice = v; u.lang = v.lang; } else u.lang = lang;
+  u.rate = .75; u.pitch = 1.05; u.volume = 1;
+  speechSynthesis.cancel();
+  speechSynthesis.speak(u);
+}
+
+/* ====== بناء الصفحة ====== */
+function mk(tag, cls, text){ const e = document.createElement(tag); if(cls) e.className = cls; if(text != null) e.textContent = text; return e; }
+
+function mountSpotify(box, uri, startSec){
+  const target = mk("div"); target.style.width = "100%"; box.append(target);
+  const go = () => spotifyApi.createController(target, {uri, width:"100%", height:152}, ctrl => {
+    let done = false;
+    ctrl.addListener("playback_update", e => {
+      if(!done && startSec > 0 && e.data && !e.data.isPaused && e.data.position < 3000){ done = true; ctrl.seek(startSec); }
+    });
+  });
+  if(spotifyApi) go();
+  else { const tm = setInterval(()=>{ if(spotifyApi){ clearInterval(tm); go(); } }, 200); }
+}
+
+function startCounter(box, dt, kind){
+  const target = new Date(dt).getTime();
+  const tick = () => {
+    const diff = Math.max(0, kind === "since" ? Date.now() - target : target - Date.now());
+    const v = [Math.floor(diff/86400000), Math.floor(diff/3600000)%24, Math.floor(diff/60000)%60, Math.floor(diff/1000)%60];
+    box.innerHTML = v.map((n,i)=>`<div><b>${n}</b><span>${["يوم","ساعة","دقيقة","ثانية"][i]}</span></div>`).join("");
+  };
+  tick(); setInterval(tick, 1000);
+}
+
+function build(d){
+  $("decor").style.zIndex = 1;
+  const t = THEMES[THEME_KEY];
+  page.innerHTML = "";
+  if(d.ph){
+    $("photo").style.backgroundImage = `url("${d.ph.replace(/["\\\n]/g,"")}")`;
+    $("photo").style.display = "block";
+  }
+  if(d.pn || d.ph){
+    const hello = mk("div","hello");
+    if(!d.ph) hello.style.minHeight = "0";
+    page.append(hello);
+  }
+  const hero = mk("div","hero"); hero.style.marginTop = "24px";
+  hero.append(mk("h1","", d.t || t.title));
+  page.append(hero);
+
+  const card = mk("div","card");
+  if(d.dt) card.append(mk("div","dateline", new Date(d.dt).toLocaleDateString("ar-EG",{year:"numeric",month:"long",day:"numeric"})));
+  card.append(mk("div","msgtext", d.m));
+  page.append(card);
+
+  if(d.dt){
+    page.append(mk("div","label", t.cdl));
+    const c = mk("div","card"), grid = mk("div","counter");
+    c.append(grid); page.append(c);
+    startCounter(grid, d.dt, t.cd);
+  }
+  if(d.im && d.im.length){
+    page.append(mk("div","label","ذكرياتنا"));
+    const g = mk("div","gallery" + (d.im.length===1 ? " one" : ""));
+    d.im.forEach(x=>{
+      const f = mk("figure"), im = mk("img"); im.src = x.d; im.alt = "";
+      f.append(im);
+      if(x.c) f.append(mk("figcaption","", x.c));
+      g.append(f);
+    });
+    page.append(g);
+  }
+  if(d.s){
+    page.append(mk("div","label","أغنيتك"));
+    const box = mk("div","embed"); page.append(box);
+    mountSpotify(box, d.s, d.st || 0);
+  }
+  if(/^\d+$/.test(d.tt || "")){
+    page.append(mk("div","label","ليك"));
+    const box = mk("div","embed tt");
+    box.innerHTML = `<iframe src="https://www.tiktok.com/embed/v2/${d.tt}" allow="autoplay; fullscreen" allowfullscreen></iframe>`;
+    page.append(box);
+  }
+  if(d.sp === "1"){
+    const b = mk("button","fb","في حاجة كمان 🎁");
+    b.onclick = () => { b.replaceWith(mk("div","surprisemsg", d.sm || t.icon)); };
+    page.append(b);
+  }
+}
+
+async function openIt(){
+  if(opening) return;
+  unlockVoice();
+  if(typeof DecompressionStream === "undefined"){ $("err").textContent = "المتصفح قديم، حدّثه وافتح اللينك تاني"; return; }
+  let d;
+  try{
+    d = JSON.parse(dec.decode(await pipe(new DecompressionStream("gzip"), unb64(BLOB))));
+  }catch(e){ $("err").textContent = "اللينك مقطوع، ابعته تاني"; return; }
+
+  if(d.u && Date.now() < new Date(d.u).getTime()){
+    $("err").textContent = "لسه بدري، بيفتح يوم " + new Date(d.u).toLocaleString("ar-EG");
+    return;
+  }
+  if(opening) return;
+  opening = true;
+
+  const intro = $("intro");
+  intro.style.display = "flex";
+  void intro.offsetWidth;
+  intro.classList.add("close");
+  setTimeout(()=>{
+    cover.style.display = "none";
+    build(d);
+    page.style.display = "block";
+    window.scrollTo(0,0);
+  }, 1700);
+  setTimeout(()=>{ intro.classList.add("out"); sayName(d.pn); }, 2400);
+  setTimeout(()=>{ intro.style.display = "none"; }, 3400);
+}
+
+location.hash.length > 1 ? showViewer() : showMaker();
+</script>
+</body>
+</html>
