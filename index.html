@@ -137,21 +137,6 @@ async function pipe(stream, bytes){
   w.write(bytes).catch(()=>{}); w.close().catch(()=>{});
   return new Uint8Array(await new Response(stream.readable).arrayBuffer());
 }
-function shrinkImage(file, max, q){
-  return new Promise((resolve,reject)=>{
-    const url = URL.createObjectURL(file), im = new Image();
-    im.onload = ()=>{
-      const k = Math.min(1, max/Math.max(im.width, im.height));
-      const c = document.createElement("canvas");
-      c.width = Math.round(im.width*k); c.height = Math.round(im.height*k);
-      c.getContext("2d").drawImage(im,0,0,c.width,c.height);
-      URL.revokeObjectURL(url);
-      resolve(c.toDataURL("image/jpeg",q));
-    };
-    im.onerror = () => reject(new Error("الصورة دي مش مدعومة"));
-    im.src = url;
-  });
-}
 function spotifyUri(url){
   const m = (url||"").match(/open\.spotify\.com\/(?:intl-[a-z]+\/)?(track|album|playlist|episode)\/([A-Za-z0-9]+)/);
   return m ? "spotify:"+m[1]+":"+m[2] : "";
@@ -172,14 +157,14 @@ function showMaker(){
       <h2>اعمل لينك جديد</h2>
       ${field("المناسبة", `<select id="theme" class="fi" onchange="applyTheme(this.value)"><option value="">اختار المناسبة</option>${Object.keys(THEMES).map(k=>`<option value="${k}">${THEMES[k].n}</option>`).join("")}</select>`)}
       ${field("اسم الشخص (هيتقال بالصوت)", `<input id="person" class="fi" placeholder="مثلاً: Fox">`)}
-      ${field("صورته (هتظهر في الخلفية)", `<input id="photofile" class="fi" type="file" accept="image/*">`)}
+      ${field("اسم ملف صورته على جيت هاب", `<input id="photofile" class="fi" dir="ltr" placeholder="me.jpg">`)}
       ${field("العنوان (اختياري)", `<input id="title" class="fi">`)}
       ${field("الرسالة", `<textarea id="msg" class="fi" rows="6" placeholder="اكتب رسالتك هنا"></textarea>`)}
     </div>
     <div class="card">
       <h2>إضافات (اختياري)</h2>
       ${field("التاريخ", `<input id="date" class="fi" type="datetime-local">`)}
-      ${field("صور تانية (لحد 6)", `<input id="img" class="fi" type="file" accept="image/*" multiple>`)}
+      ${field("أسماء صور تانية (لحد 6) وبينهم فاصلة", `<input id="img" class="fi" dir="ltr" placeholder="1.jpg, 2.jpg">`)}
       <input id="caps" class="fi" placeholder="تعليق لكل صورة، وافصل بينهم بعلامة |">
       ${field("لينك أغنية من سبوتيفاي", `<input id="spot" class="fi" dir="ltr">`)}
       ${field("تبدأ من الثانية رقم", `<input id="start" class="fi" type="number" min="0" value="0">`)}
@@ -208,12 +193,19 @@ async function make(){
   if($("linkbox")) $("linkbox").remove();
   res.textContent = "بعمل اللينك...";
   try{
-    const pf = $("photofile").files[0];
-    const ph = pf ? await shrinkImage(pf, 700, .55) : "";
-    const files = Array.from($("img").files).slice(0,6);
+    const ph = $("photofile").value.trim();
+    const files = $("img").value.split(/[,،]/).map(x=>x.trim()).filter(Boolean).slice(0,6);
     const caps = $("caps").value.split("|").map(x=>x.trim());
-    const imgs = [];
-    for(let i=0;i<files.length;i++) imgs.push({d: await shrinkImage(files[i], 520, .6), c: caps[i]||""});
+    const imgs = files.map((f,i)=>({d: f, c: caps[i]||""}));
+    /* نتأكد إن كل صورة موجودة فعلاً */
+    for(const f of [ph, ...files].filter(Boolean)){
+      await new Promise((ok, no)=>{
+        const im = new Image();
+        im.onload = ok;
+        im.onerror = () => no(new Error("مش لاقي الصورة " + f + "، اتأكد من اسمها على جيت هاب"));
+        im.src = f;
+      });
+    }
     const payload = JSON.stringify({
       pn: $("person").value.trim(), ph, t: $("title").value, m: msg, im: imgs, s: sp,
       st: Number($("start").value)||0, tt, dt: $("date").value, sp: $("surp").value,
@@ -221,7 +213,7 @@ async function make(){
     });
     const packed = await pipe(new CompressionStream("gzip"), enc.encode(payload));
     const link = location.href.split("#")[0] + "#" + theme + "~" + b64(packed);
-    res.textContent = "اللينك جاهز (" + link.length + " حرف)" + (link.length > 30000 ? "\nاللينك طويل بسبب الصور، جربه الأول قبل ما تبعته" : "");
+    res.textContent = "اللينك جاهز (" + link.length + " حرف)" + (link.length > 30000 ? "\nاللينك طويل، جربه الأول قبل ما تبعته" : "");
     copy.style.display = "block";
     copy.textContent = "انسخ اللينك";
     let out = $("linkbox");
@@ -248,7 +240,7 @@ async function make(){
 let THEME_KEY = "xmas", BLOB = "", opening = false;
 
 function showViewer(){
-  const h = location.hash.slice(1), i = h.indexOf("~");
+  const h = location.hash.slice(1).replace(/%7E/gi,"~"), i = h.indexOf("~");
   let k = i > 0 ? h.slice(0,i) : "xmas";
   /* تنضيف اللينك من أي حروف زيادة بتضيفها التطبيقات */
   BLOB = (i > 0 ? h.slice(i+1) : h).replace(/%[0-9A-Fa-f]{2}/g,"").replace(/[^A-Za-z0-9_-]/g,"");
