@@ -726,5 +726,52 @@ location.hash.length > 1 ? showViewer() : showMaker();
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="gift.js"></script>
+  <style>
+.beam{filter:none}
+.card{backdrop-filter:none;-webkit-backdrop-filter:none}
+.xt-sub{text-align:center;font-size:14px;margin:6px 0 4px}
+.xt-stage{position:relative;max-width:400px;margin:0 auto;aspect-ratio:300/470;user-select:none;-webkit-user-select:none}
+.xt-stage>svg{display:block;width:100%;height:100%;pointer-events:none}
+.xt-light{animation:xtBlink 1.4s ease-in-out infinite alternate}
+@keyframes xtBlink{to{opacity:.35}}
+.xt-orn{position:absolute;width:17%;aspect-ratio:1;padding:0;border:0;background:none;cursor:grab;touch-action:none;-webkit-touch-callout:none;transform:translate(-50%,-50%);transition:left .45s ease,top .45s ease,transform .2s ease;z-index:2}
+.xt-orn::before{content:"";position:absolute;left:37%;top:-12%;width:26%;height:20%;background:#ffd35c;border:2.5px solid #2b1a12;border-radius:5px}
+.xt-orn i{position:absolute;inset:0;border-radius:50%;overflow:hidden;border:4px solid var(--c);outline:2.5px solid #2b1a12;background:#fff;box-shadow:0 5px 0 rgba(0,0,0,.25)}
+.xt-orn img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+.xt-orn.drag{transition:none;z-index:9;cursor:grabbing;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1.15)}
+.xt-orn.hung{animation:xtSwing .9s ease-out}
+@keyframes xtSwing{25%{rotate:10deg}50%{rotate:-7deg}75%{rotate:3deg}}
+#viewer{background:rgba(8,9,14,.92)}
+#viewer img{background:#fff;border:10px solid #fff;border-radius:18px;max-width:min(88vw,460px);max-height:72vh;box-shadow:0 20px 60px rgba(0,0,0,.6);animation:xtPop .35s cubic-bezier(.3,1.4,.5,1)}
+#viewer p{color:#fff;font-size:22px;line-height:1.7}
+#viewer p:empty{display:none}
+@keyframes xtPop{from{transform:scale(.6);opacity:0}}
+
+.word .kidbox{position:relative;width:0;align-self:stretch}
+.kid{position:absolute;left:-7px;bottom:.12em;height:2.1em;aspect-ratio:254/400;transform-origin:50% 100%;rotate:-8deg;animation:kidIn .7s 1.3s cubic-bezier(.3,1.4,.5,1) both}
+.kid .all{position:absolute;inset:0;transform-origin:50% 90%;animation:kidLaugh 4s 2s infinite}
+.kid img{position:absolute;inset:0;width:100%;height:100%}
+.kid .hand{transform-origin:77.9% 67.3%;animation:kidWave .7s ease-in-out infinite alternate}
+.kid .laugh{opacity:0;animation:kidMouth 4s 2s infinite}
+.word:has(.kid){padding-right:1.2em}
+#top:has(.kid){height:165px}
+#top:has(.kid) .word{top:94px}
+#top:has(.kid) .word i{animation-name:xtLetter;animation-duration:.9s;animation-iteration-count:1}
+body:has(.kid) #page{padding-top:172px}
+body:has(.kid) #cover{padding-top:168px}
+@keyframes xtLetter{from{transform:translateY(-45vh);opacity:0}}
+@keyframes kidIn{from{transform:scale(0);opacity:0}}
+@keyframes kidWave{from{transform:rotate(-12deg)}to{transform:rotate(18deg)}}
+@keyframes kidMouth{0%,45%{opacity:0}50%,90%{opacity:1}95%,100%{opacity:0}}
+@keyframes kidLaugh{0%,48%,92%,100%{transform:none}55%,69%,83%{transform:translateY(-3px) scale(1.02)}62%,76%{transform:none}}
+</style>
+<script>
+const XT_SLOTS=[[50,25],[37,39],[63,40],[27,55],[74,55],[50,53]];
+const XT_COLORS=["#e63946","#ffbe0b","#3a86ff","#ff6fa5","#fb8500","#8e5bd9"];
+function xtTree(){
+  const tier=d=>`<path d="${d}" fill="#2fae5b" stroke="#2b1a12" stroke-width="4" stroke-linejoin="round"/>`;
+  const lights=[[125,120],[172,135],[105,200],[150,215],[198,205],[65,280],[120,290],[180,280],[235,285]]
+    .map((p,i)=>`<circle class="xt-light" cx="${p[0]}" cy="${p[1]}" r="6" fill="${XT_COLORS[i%6]}" stroke="#2b1a12" stroke-width="2" style="animation-delay:-${i*.3}s"/>`).join("");
+  return `<svg viewBox="0 0
 </body>
 </html>
