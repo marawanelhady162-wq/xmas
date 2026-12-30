@@ -1,5 +1,5 @@
 const sb = supabase.createClient("https://ixwaskiuamqphcxeokmk.supabase.co", "sb_publishable_6FTrHqaoI_-F4Rw2ZaKquQ_4UjXF_Bv");
-const SONG_SECONDS = 50;
+const SONG_SECONDS = 65;
 const newId = () => Array.from(crypto.getRandomValues(new Uint8Array(12)), n => "abcdefghijklmnopqrstuvwxyz0123456789"[n % 36]).join("");
 
 /* تصغير الصورة ورفعها */
