@@ -766,12 +766,5 @@ body:has(.kid) #cover{padding-top:168px}
 @keyframes kidLaugh{0%,48%,92%,100%{transform:none}55%,69%,83%{transform:translateY(-3px) scale(1.02)}62%,76%{transform:none}}
 </style>
 <script>
-const XT_SLOTS=[[50,25],[37,39],[63,40],[27,55],[74,55],[50,53]];
-const XT_COLORS=["#e63946","#ffbe0b","#3a86ff","#ff6fa5","#fb8500","#8e5bd9"];
-function xtTree(){
-  const tier=d=>`<path d="${d}" fill="#2fae5b" stroke="#2b1a12" stroke-width="4" stroke-linejoin="round"/>`;
-  const lights=[[125,120],[172,135],[105,200],[150,215],[198,205],[65,280],[120,290],[180,280],[235,285]]
-    .map((p,i)=>`<circle class="xt-light" cx="${p[0]}" cy="${p[1]}" r="6" fill="${XT_COLORS[i%6]}" stroke="#2b1a12" stroke-width="2" style="animation-delay:-${i*.3}s"/>`).join("");
-  return `<svg viewBox="0 0
 </body>
 </html>
