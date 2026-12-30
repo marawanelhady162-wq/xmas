@@ -139,6 +139,29 @@ h1,h2{margin:0}
 #top:has(.santa){height:172px}
 #top:has(.santa) .word{top:100px}
 body:has(.santa) #page{padding-top:180px}
+/* زينة معلقة */
+.orn{display:flex;justify-content:space-between;align-items:flex-start;direction:ltr;width:100%;margin:-8px 0 16px;pointer-events:none}
+.orn span{display:flex;flex-direction:column;align-items:center;width:var(--s);flex-shrink:1;min-width:0;transform-origin:50% 0;animation:swing 2.8s ease-in-out var(--d) infinite alternate}
+.orn u{display:block;width:1.5px;background:#e9c46a}
+.orn svg{width:100%;filter:drop-shadow(0 3px 3px rgba(0,0,0,.4))}
+@keyframes swing{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}
+.mini{position:relative;width:0;align-self:stretch}
+#cover .front .orn{margin-top:0}
+/* شجرة الذكريات */
+.treesub{text-align:center;font-size:14px;opacity:.85;margin:6px 0 10px}
+.stage{position:relative;width:100%;max-width:420px;margin:0 auto;aspect-ratio:300/470}
+.bigtree{position:absolute;top:0;left:0;width:100%}
+.bigtree ellipse[style]{filter:drop-shadow(0 0 4px currentColor);animation:blink 1.2s ease-in-out infinite alternate}
+.boxback,.boxfront{position:absolute;left:0;width:100%;pointer-events:none}
+.boxback{bottom:11%}.boxfront{bottom:0;z-index:4}
+.bauble{position:absolute;z-index:3;width:18%;padding:0;border:0;background:none;transform:translate(-50%,-30%);cursor:pointer;touch-action:none;transition:left .7s cubic-bezier(.4,1.4,.5,1),top .7s cubic-bezier(.4,1.4,.5,1);filter:drop-shadow(0 5px 5px rgba(0,0,0,.45))}
+.bauble svg{display:block;width:100%;pointer-events:none}
+.bauble.hung{z-index:5;transform-origin:50% 0}
+.bauble.drag{transition:none;z-index:10;transform:translate(-50%,-30%) scale(1.15)}
+#viewer{position:fixed;inset:0;z-index:160;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:rgba(0,0,0,.94);padding:60px 16px 30px}
+#viewer img{max-width:100%;max-height:80vh;border-radius:14px;border:4px solid #f2c14e}
+#viewer p{margin:0;font-weight:700;font-size:20px;text-align:center}
+#viewer button{position:absolute;top:14px;left:14px;width:46px;height:46px;border-radius:50%;border:0;background:#fff;color:#000;font-size:22px}
 </style>
 </head>
 <body>
@@ -149,6 +172,7 @@ body:has(.santa) #page{padding-top:180px}
 <div id="top"></div>
 <div id="cover"></div>
 <div id="page"></div>
+<div id="viewer" onclick="this.style.display='none'"><button aria-label="اقفل">✕</button><img alt=""><p></p></div>
 <div id="reader"><button aria-label="اقفل" onclick="closeReader()">✕</button><div class="msgtext"></div></div>
 <div id="intro"></div>
 <script src="https://open.spotify.com/embed/iframe-api/v1" async></script>
@@ -182,6 +206,7 @@ const SANTA = `<svg class="santa" viewBox="0 0 120 132"><defs><radialGradient id
 function floral(el){
   ["c1","c2","c3","c4"].forEach(c => { const f = document.createElement("i"); f.className = "fc " + c; el.append(f); });
 }
+const ORN = `<div class="orn"><span style="--s:30px;--d:0.0s"><u style="height:40px"></u><svg viewBox="0 0 40 48"><path d="M20 6V42M14 10l6 6 6-6M14 38l6-6 6 6" transform="rotate(0 20 24)" fill="none" stroke="#fff" stroke-width="2.800" stroke-linecap="round"/><path d="M20 6V42M14 10l6 6 6-6M14 38l6-6 6 6" transform="rotate(60 20 24)" fill="none" stroke="#fff" stroke-width="2.800" stroke-linecap="round"/><path d="M20 6V42M14 10l6 6 6-6M14 38l6-6 6 6" transform="rotate(120 20 24)" fill="none" stroke="#fff" stroke-width="2.800" stroke-linecap="round"/></svg></span><span style="--s:40px;--d:-0.4s"><u style="height:16px"></u><svg viewBox="0 0 40 48"><path d="M20 2L31 16H25L35 29H28L38 42H2L12 29H5L15 16H9Z" fill="#1f8a4c" stroke="#fff" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><rect x="16" y="42" width="8" height="6" rx="2" fill="#7a4a24"/><circle cx="16" cy="18" r="2.6" fill="#ffd96a"/><circle cx="24" cy="27" r="2.6" fill="#e5383b"/><circle cx="13" cy="36" r="2.6" fill="#7ecbff"/><circle cx="27" cy="37" r="2.6" fill="#ffd96a"/></svg></span><span style="--s:20px;--d:-0.8s"><u style="height:12px"></u><svg viewBox="0 0 40 48"><path d="M20 8l5 11 12 1-9 8 3 12-11-6-11 6 3-12-9-8 12-1z" fill="#ffd35c" stroke="#fff" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/></svg></span><span style="--s:36px;--d:-1.2s"><u style="height:36px"></u><svg viewBox="0 0 40 48"><rect x="15" y="3" width="10" height="8" rx="2" fill="#f2c14e"/><circle cx="20" cy="28" r="17" fill="#d62b35" stroke="#fff" stroke-width="2.5"/><path d="M5 27q15 7 30 0" fill="none" stroke="#ffd96a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><circle cx="13" cy="20" r="3.5" fill="#ff9aa0"/></svg></span><span style="--s:44px;--d:-1.6s"><u style="height:18px"></u><svg viewBox="0 0 40 48"><circle cx="20" cy="36" r="13" fill="#fff"/><circle cx="20" cy="18" r="10" fill="#fff"/><rect x="10" y="3" width="20" height="8" rx="2" fill="#222"/><rect x="7" y="9" width="26" height="4" rx="2" fill="#222"/><rect x="10" y="8" width="20" height="3" rx="0" fill="#d62b35"/><circle cx="16.5" cy="17" r="1.6" fill="#222"/><circle cx="23.5" cy="17" r="1.6" fill="#222"/><path d="M20 19l8 2.500-8 1.500z" fill="#f28c28" stroke="#f28c28" stroke-width="0.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M10 27q10 5 20 0" fill="none" stroke="#d62b35" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="20" cy="34" r="1.8" fill="#222"/><circle cx="20" cy="41" r="1.8" fill="#222"/></svg></span><span style="--s:40px;--d:-2.0s"><u style="height:14px"></u><svg viewBox="0 0 40 48"><rect x="5" y="19" width="30" height="27" rx="3" fill="#fff"/><rect x="3" y="14" width="34" height="10" rx="3" fill="#d62b35"/><rect x="17" y="14" width="6" height="32" rx="0" fill="#d62b35"/><path d="M20 14C8 14 9 2 20 12C31 2 32 14 20 14" fill="#e5383b" stroke="#fff" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M8 30l7 7M27 27l7 7" fill="none" stroke="#2e8b57" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></svg></span><span style="--s:38px;--d:-2.4s"><u style="height:32px"></u><svg viewBox="0 0 40 48"><path d="M20 24Q14 6 2 14Q8 18 4 24Q14 24 12 34Q20 30 20 24Z" fill="#1f8a4c" stroke="#fff" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M20 24Q26 6 38 14Q32 18 36 24Q26 24 28 34Q20 30 20 24Z" fill="#27a35a" stroke="#fff" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="15" cy="28" r="5" fill="#d62b35"/><circle cx="25" cy="28" r="5" fill="#e5383b"/><circle cx="20" cy="35" r="5" fill="#c1121f"/></svg></span><span style="--s:20px;--d:-2.8s"><u style="height:10px"></u><svg viewBox="0 0 40 48"><path d="M20 8l5 11 12 1-9 8 3 12-11-6-11 6 3-12-9-8 12-1z" fill="#ffd35c" stroke="#fff" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/></svg></span><span style="--s:40px;--d:-3.2s"><u style="height:16px"></u><svg viewBox="0 0 40 48"><rect x="8" y="22" width="24" height="22" rx="2" fill="#d62b35"/><path d="M3 24L20 6L37 24Z" fill="#fff" stroke="#fff" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><rect x="17" y="31" width="8" height="13" rx="1" fill="#7a4a24"/><rect x="11" y="28" width="6" height="6" rx="1" fill="#ffd96a"/><rect x="27" y="28" width="4" height="6" rx="1" fill="#ffd96a"/><circle cx="20" cy="17" r="2.5" fill="#1f8a4c"/></svg></span><span style="--s:28px;--d:-3.6s"><u style="height:42px"></u><svg viewBox="0 0 40 48"><path d="M20 6V42M14 10l6 6 6-6M14 38l6-6 6 6" transform="rotate(0 20 24)" fill="none" stroke="#fff" stroke-width="2.800" stroke-linecap="round"/><path d="M20 6V42M14 10l6 6 6-6M14 38l6-6 6 6" transform="rotate(60 20 24)" fill="none" stroke="#fff" stroke-width="2.800" stroke-linecap="round"/><path d="M20 6V42M14 10l6 6 6-6M14 38l6-6 6 6" transform="rotate(120 20 24)" fill="none" stroke="#fff" stroke-width="2.800" stroke-linecap="round"/></svg></span></div>`;
 const TREE = side => `<svg class="tree ${side}" viewBox="0 0 100 150"><path d="M50 8L76 52H64L86 92H72L96 134H4L28 92H14L36 52H24Z" fill="#14522f"/><rect x="43" y="134" width="14" height="16" fill="#5b3a1e"/><path d="M50 0l3 7h7l-6 4 2 8-6-5-6 5 2-8-6-4h7z" fill="#ffd96a"/>${[[46,40,"#ff5a5a"],[60,62,"#ffd96a"],[35,78,"#7ecbff"],[66,88,"#ff5a5a"],[28,116,"#ffd96a"],[52,104,"#fff"],[76,120,"#7ecbff"]].map((c,i)=>`<circle cx="${c[0]}" cy="${c[1]}" r="4" fill="${c[2]}" style="animation-delay:-${i*.3}s"/>`).join("")}</svg>`;
 
 function setScene(k, inside){
@@ -189,7 +214,7 @@ function setScene(k, inside){
   sc.className = "th-" + (k || "home");
   let h = inside ? `<div class="beam"></div><div class="beam"></div><div class="beam"></div>` : "";
   const hat = !k || k === "christmas" || k === "newyear";
-  let top = `<div class="word">${[..."MARTOVA"].map((c,i)=>`<i style="animation-delay:${i*.18}s">${c}${i===0 && hat ? HAT : ""}${i===6 && inside && hat && k ? SANTA : ""}</i>`).join("")}</div>`;
+  let top = `<div class="word">${[..."MARTOVA"].map((c,i)=>`<i style="animation-delay:${i*.18}s">${c}${i===0 && hat ? HAT : ""}</i>`).join("")}${inside && hat && k ? `<span class="mini">${SANTA}</span>` : ""}</div>`;
   if(inside && k === "christmas") top += `<div class="lights">${Array.from({length:14},(_,i)=>`<b style="color:${["#ff5a5a","#ffd96a","#6fe39a","#7ecbff"][i%4]};animation-delay:-${(i%5)*.3}s"></b>`).join("")}</div>`;
   $("top").innerHTML = top;
   if(inside && k === "christmas"){
@@ -319,6 +344,7 @@ function showMaker(){
     <button id="go" class="fb" onclick="make()">اعمل الرسالة</button>
     <p id="result" style="text-align:center;white-space:pre-wrap"></p>
     <button id="copy" class="fb ghost" style="display:none">انسخ اللينك</button>`;
+  page.insertAdjacentHTML("afterbegin", ORN);
   onTheme();
   addDate();
 }
@@ -399,6 +425,7 @@ function showViewer(){
   cover.style.display = "flex";
   cover.innerHTML = `
     <div class="front">
+      ${k === "private" ? "" : ORN}
       <div class="env" id="env" onclick="openIt()"><div class="bk"></div><div class="lt"></div><div class="pk"></div><div class="fl"></div><div class="sl">M</div></div>
       ${t.title ? `<h1>${t.title}</h1>` : ""}
       <p>${t.sub}</p>
@@ -473,6 +500,79 @@ function startCounter(box, dt, kind){
   tick(); setInterval(tick, 1000);
 }
 
+const BIGTREE = `<svg viewBox="0 0 300 330" class="bigtree"><defs><radialGradient id="tg" cx=".4" cy=".25" r=".9"><stop offset="0" stop-color="#4fcf5b"/><stop offset=".55" stop-color="#1f9440"/><stop offset="1" stop-color="#0d5c2a"/></radialGradient><linearGradient id="pg" x1="0" x2="1"><stop offset="0" stop-color="#8e0f18"/><stop offset=".4" stop-color="#e8323c"/><stop offset="1" stop-color="#8e0f18"/></linearGradient></defs><ellipse cx="150" cy="322" rx="72" ry="7" fill="rgba(0,0,0,.35)"/><rect x="136" y="252" width="28" height="40" fill="#8a4f22"/><path d="M108 288h84l-8 30q-34 8-68 0z" fill="url(#pg)"/><rect x="102" y="280" width="96" height="14" rx="7" fill="#f2c14e"/><path d="M150 170C120.0 206.0 75.0 232.4 25.0 250q17.9 22.1 35.7 0q17.9 22.1 35.7 0q17.9 22.1 35.7 0q17.9 22.1 35.7 0q17.9 22.1 35.7 0q17.9 22.1 35.7 0q17.9 22.1 35.7 0C225.0 232.4 180.0 206.0 150 170Z" fill="url(#tg)" stroke="#0f5a26" stroke-width="1.5"/><path d="M150 128C123.84 164.0 84.60000000000001 190.4 41.0 208q18.2 22.5 36.3 0q18.2 22.5 36.3 0q18.2 22.5 36.3 0q18.2 22.5 36.3 0q18.2 22.5 36.3 0q18.2 22.5 36.3 0C215.39999999999998 190.4 176.16 164.0 150 128Z" fill="url(#tg)" stroke="#0f5a26" stroke-width="1.5"/><path d="M150 90C128.16 124.2 95.4 149.28 59.0 166q18.2 22.6 36.4 0q18.2 22.6 36.4 0q18.2 22.6 36.4 0q18.2 22.6 36.4 0q18.2 22.6 36.4 0C204.6 149.28 171.84 124.2 150 90Z" fill="url(#tg)" stroke="#0f5a26" stroke-width="1.5"/><path d="M150 56C132.96 87.5 107.4 110.6 79.0 126q17.8 22.0 35.5 0q17.8 22.0 35.5 0q17.8 22.0 35.5 0q17.8 22.0 35.5 0C192.6 110.6 167.04 87.5 150 56Z" fill="url(#tg)" stroke="#0f5a26" stroke-width="1.5"/><path d="M150 26C138.0 54.8 120.0 75.92 100.0 90q16.7 20.7 33.3 0q16.7 20.7 33.3 0q16.7 20.7 33.3 0C180.0 75.92 162.0 54.8 150 26Z" fill="url(#tg)" stroke="#0f5a26" stroke-width="1.5"/><path d="M117.0 105Q150 141 183.0 105" fill="none" stroke="#17381f" stroke-width="1.6"/><ellipse cx="117.0" cy="110.0" rx="3.6" ry="5" fill="#ff4d4d" style="color:#ff4d4d;animation-delay:-0.0s"/><ellipse cx="150.0" cy="128.0" rx="3.6" ry="5" fill="#ffd34d" style="color:#ffd34d;animation-delay:-0.3s"/><ellipse cx="183.0" cy="110.0" rx="3.6" ry="5" fill="#5cc8ff" style="color:#5cc8ff;animation-delay:-0.6s"/><path d="M98.0 148Q150 184 202.0 148" fill="none" stroke="#17381f" stroke-width="1.6"/><ellipse cx="98.0" cy="153.0" rx="3.6" ry="5" fill="#ffd34d" style="color:#ffd34d;animation-delay:-0.3s"/><ellipse cx="124.0" cy="166.5" rx="3.6" ry="5" fill="#5cc8ff" style="color:#5cc8ff;animation-delay:-0.6s"/><ellipse cx="150.0" cy="171.0" rx="3.6" ry="5" fill="#8dff6a" style="color:#8dff6a;animation-delay:-0.8999999999999999s"/><ellipse cx="176.0" cy="166.5" rx="3.6" ry="5" fill="#ff7ad1" style="color:#ff7ad1;animation-delay:-0.0s"/><ellipse cx="202.0" cy="153.0" rx="3.6" ry="5" fill="#ff4d4d" style="color:#ff4d4d;animation-delay:-0.3s"/><path d="M79.0 188Q150 224 221.0 188" fill="none" stroke="#17381f" stroke-width="1.6"/><ellipse cx="79.0" cy="193.0" rx="3.6" ry="5" fill="#5cc8ff" style="color:#5cc8ff;animation-delay:-0.6s"/><ellipse cx="107.4" cy="204.5" rx="3.6" ry="5" fill="#8dff6a" style="color:#8dff6a;animation-delay:-0.8999999999999999s"/><ellipse cx="135.8" cy="210.3" rx="3.6" ry="5" fill="#ff7ad1" style="color:#ff7ad1;animation-delay:-0.0s"/><ellipse cx="164.2" cy="210.3" rx="3.6" ry="5" fill="#ff4d4d" style="color:#ff4d4d;animation-delay:-0.3s"/><ellipse cx="192.6" cy="204.5" rx="3.6" ry="5" fill="#ffd34d" style="color:#ffd34d;animation-delay:-0.6s"/><ellipse cx="221.0" cy="193.0" rx="3.6" ry="5" fill="#5cc8ff" style="color:#5cc8ff;animation-delay:-0.8999999999999999s"/><path d="M61.0 226Q150 262 239.0 226" fill="none" stroke="#17381f" stroke-width="1.6"/><ellipse cx="61.0" cy="231.0" rx="3.6" ry="5" fill="#8dff6a" style="color:#8dff6a;animation-delay:-0.8999999999999999s"/><ellipse cx="86.4" cy="239.8" rx="3.6" ry="5" fill="#ff7ad1" style="color:#ff7ad1;animation-delay:-0.0s"/><ellipse cx="111.9" cy="245.7" rx="3.6" ry="5" fill="#ff4d4d" style="color:#ff4d4d;animation-delay:-0.3s"/><ellipse cx="137.3" cy="248.6" rx="3.6" ry="5" fill="#ffd34d" style="color:#ffd34d;animation-delay:-0.6s"/><ellipse cx="162.7" cy="248.6" rx="3.6" ry="5" fill="#5cc8ff" style="color:#5cc8ff;animation-delay:-0.8999999999999999s"/><ellipse cx="188.1" cy="245.7" rx="3.6" ry="5" fill="#8dff6a" style="color:#8dff6a;animation-delay:-0.0s"/><ellipse cx="213.6" cy="239.8" rx="3.6" ry="5" fill="#ff7ad1" style="color:#ff7ad1;animation-delay:-0.3s"/><ellipse cx="239.0" cy="231.0" rx="3.6" ry="5" fill="#ff4d4d" style="color:#ff4d4d;animation-delay:-0.6s"/><g transform="translate(122 0) rotate(-6 28 24) scale(.62)"><path d="M10 62C20 20 50 4 74 14C90 22 94 38 92 52C82 36 74 34 68 36L78 62Z" fill="#d7262f"/><rect x="4" y="58" width="80" height="17" rx="8.5" fill="#fff"/><circle cx="91" cy="55" r="9" fill="#fff"/></g></svg><svg viewBox="0 0 300 90" class="boxback"><path d="M8 40L24 8H276L292 40Z" fill="#9c1019"/><path d="M26 34L40 14H260L274 34Z" fill="#f7e3bd"/></svg>`;
+const BOXFRONT = `<svg viewBox="0 0 300 90" class="boxfront"><defs><linearGradient id="bf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e5303a"/><stop offset="1" stop-color="#9c1019"/></linearGradient></defs><rect x="10" y="18" width="280" height="70" rx="8" fill="url(#bf)"/><rect x="4" y="8" width="292" height="20" rx="7" fill="#e8434b"/><rect x="134" y="8" width="32" height="80" fill="#f2c14e"/><path d="M150 14C110 -10 100 30 150 18C200 30 190 -10 150 14Z" fill="#ffd35c" stroke="#c9921f" stroke-width="2"/><circle cx="150" cy="17" r="7" fill="#f2c14e"/></svg>`;
+const SHAPES = [
+  {d:"M50 24a38 38 0 1 0 .1 0Z", c:"#1f8a4c"},
+  {d:"M50 96C14 72 6 56 8 42C11 20 39 18 50 36C61 18 89 20 92 42C94 56 86 72 50 96Z", c:"#e75a8d"},
+  {d:"M18 26H82Q88 26 88 32V90Q88 96 82 96H18Q12 96 12 90V32Q12 26 18 26Z", c:"#e0a92e"},
+  {d:"M50 24a38 38 0 1 0 .1 0Z", c:"#d62b35"},
+  {d:"M14 96V50L50 20L86 50V96Z", c:"#c1121f"}
+];
+const SLOTS = [[50,18],[41,31],[60,32],[33,44],[67,45],[50,41]];
+let ornUid = 0;
+
+function openPhoto(x){
+  const v = $("viewer");
+  v.querySelector("img").src = x.d;
+  v.querySelector("p").textContent = x.c || "";
+  v.style.display = "flex";
+}
+function ornament(x, i){
+  const sh = SHAPES[i % SHAPES.length], id = "oc" + (ornUid++);
+  const b = mk("button","bauble"); b.type = "button"; b.setAttribute("aria-label", "صورة " + (i+1));
+  b.innerHTML = `<svg viewBox="0 0 100 104"><defs><clipPath id="${id}"><path d="${sh.d}"/></clipPath></defs><path d="M50 2q-9 8 0 16 9-8 0-16" fill="none" stroke="#f2c14e" stroke-width="3"/><rect x="41" y="15" width="18" height="12" rx="3" fill="#f2c14e"/><image x="6" y="18" width="88" height="82" preserveAspectRatio="xMidYMid slice" clip-path="url(#${id})"/><path d="${sh.d}" fill="none" stroke="${sh.c}" stroke-width="7"/><path d="${sh.d}" fill="none" stroke="#fff" stroke-width="1.5"/></svg>`;
+  b.querySelector("image").setAttribute("href", x.d);
+  return b;
+}
+function treeOf(items){
+  const wrap = mk("div"), stage = mk("div","stage");
+  wrap.append(mk("p","treesub","كل زينة جواها صورة.. دوس عليها أو اسحبها وعلّقها، ودوس تاني تشوفها"));
+  stage.innerHTML = BIGTREE;
+  const used = [];
+  items.forEach((x,i)=>{
+    const b = ornament(x,i), home = [50 + (i - (items.length-1)/2) * Math.min(17, 84/items.length), 76];
+    let hung = false, slot = -1, start = null, moved = false;
+    const put = (p) => { b.style.left = p[0] + "%"; b.style.top = p[1] + "%"; };
+    const hang = p => {
+      if(!p){ slot = SLOTS.findIndex((_,k)=>!used[k]); if(slot < 0) slot = i % SLOTS.length; used[slot] = true; p = SLOTS[slot]; }
+      hung = true; b.classList.add("hung"); put(p);
+    };
+    const free = () => { if(slot >= 0) used[slot] = false; slot = -1; };
+    put(home);
+    b.addEventListener("pointerdown", e => {
+      start = [e.clientX, e.clientY, parseFloat(b.style.left), parseFloat(b.style.top)]; moved = false;
+      b.setPointerCapture(e.pointerId);
+    });
+    b.addEventListener("pointermove", e => {
+      if(!start) return;
+      const dx = e.clientX - start[0], dy = e.clientY - start[1];
+      if(!moved && Math.hypot(dx,dy) < 8) return;
+      moved = true; b.classList.add("drag");
+      const r = stage.getBoundingClientRect();
+      put([start[2] + dx/r.width*100, start[3] + dy/r.height*100]);
+    });
+    const end = () => {
+      if(!start) return;
+      b.classList.remove("drag");
+      if(moved){
+        const px = parseFloat(b.style.left), py = parseFloat(b.style.top);
+        free();
+        if(px > 18 && px < 82 && py > 6 && py < 62) hang([px,py]);
+        else { hung = false; b.classList.remove("hung"); put(home); }
+      }
+      start = null;
+    };
+    b.addEventListener("pointerup", end);
+    b.addEventListener("pointercancel", end);
+    b.addEventListener("click", () => { if(moved){ moved = false; return; } hung ? openPhoto(x) : hang(); });
+    stage.append(b);
+  });
+  stage.insertAdjacentHTML("beforeend", BOXFRONT);
+  wrap.append(stage);
+  return wrap;
+}
+
 function stackOf(items){
   const wrap = mk("div"), st = mk("div","stack"), cnt = mk("div","cnt"), hint = mk("div","hint","اضغط أو اسحب");
   const n = items.length;
@@ -519,6 +619,7 @@ function build(d){
   const t = THEMES[THEME_KEY];
   setScene(THEME_KEY, true);
   page.innerHTML = "";
+  if(THEME_KEY !== "private") page.insertAdjacentHTML("afterbegin", ORN);
   if(d.ph){
     $("photo").style.backgroundImage = `url("${d.ph.replace(/["\\\n]/g,"")}")`;
     $("photo").style.display = "block";
@@ -540,8 +641,9 @@ function build(d){
   page.append(paper, mk("div","hint","اضغط على الرسالة تفتح على الشاشة كلها"));
 
   if(d.im && d.im.length){
-    page.append(mk("div","label rv","ذكرياتنا سوا"));
-    const s = stackOf(d.im); s.className = "rv"; page.append(s);
+    const festive = THEME_KEY !== "private";
+    page.append(mk("div","label rv", festive ? "زيّن شجرتنا" : "ذكرياتنا سوا"));
+    const s = festive ? treeOf(d.im) : stackOf(d.im); s.className = "rv"; page.append(s);
   }
   if(d.dt){
     page.append(mk("div","label rv", t.cdl));
