@@ -43,9 +43,6 @@ h1,h2{margin:0}
 #cover h1{font-family:'Amiri',serif;font-size:44px}
 #cover p{margin:8px 0 0;opacity:.85}
 .icon{font-size:52px;margin-bottom:8px}
-.micbtn{width:90px;height:90px;border-radius:50%;margin:24px auto 12px;border:0;cursor:pointer;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,var(--accent),var(--accent2))}
-.micbtn.on{animation:pulse 1.2s infinite}
-@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,255,255,.5)}100%{box-shadow:0 0 0 24px rgba(255,255,255,0)}}
 .cerr{min-height:24px;margin-top:10px;color:#ffd7d7}
 
 /* صورة الشخص في الخلفية */
@@ -95,8 +92,8 @@ window.onSpotifyIframeApiReady = api => { spotifyApi = api; };
 
 const HOME = {bg1:"#15161c",bg2:"#08090c",accent:"#c9a45c",accent2:"#ecd59a"};
 const THEMES = {
-  xmas:{n:"كريسماس",bg1:"#0c3527",bg2:"#04140e",accent:"#c9a45c",accent2:"#f1dc9f",icon:"🎄",title:"Merry Christmas",sub:"قول الكلمة السرية وافتح الهدية",cd:"until",cdl:"باقي على الكريسماس"},
-  newyear:{n:"رأس السنة",bg1:"#111a33",bg2:"#05070f",accent:"#c9a45c",accent2:"#f1dc9f",icon:"🎆",title:"Happy New Year",sub:"قول الكلمة السرية وافتح الهدية",cd:"until",cdl:"باقي على السنة الجديدة"},
+  xmas:{n:"كريسماس",bg1:"#0c3527",bg2:"#04140e",accent:"#c9a45c",accent2:"#f1dc9f",icon:"🎄",title:"Merry Christmas",sub:"دوس وافتح الهدية",cd:"until",cdl:"باقي على الكريسماس"},
+  newyear:{n:"رأس السنة",bg1:"#111a33",bg2:"#05070f",accent:"#c9a45c",accent2:"#f1dc9f",icon:"🎆",title:"Happy New Year",sub:"دوس وافتح الهدية",cd:"until",cdl:"باقي على السنة الجديدة"},
   birthday:{n:"عيد ميلاد",bg1:"#2e1545",bg2:"#10061a",accent:"#e58bb8",accent2:"#ffd0e6",icon:"🎂",title:"Happy Birthday",sub:"في مفاجأة مستنياك",cd:"until",cdl:"باقي على عيد الميلاد"},
   love:{n:"عيد حب",bg1:"#470c1f",bg2:"#1a040b",accent:"#e8738c",accent2:"#ffc7d1",icon:"❤️",title:"Happy Valentine",sub:"رسالة من القلب",cd:"since",cdl:"سوا من"},
   eid:{n:"عيد سعيد",bg1:"#0d3b4a",bg2:"#04151b",accent:"#d9ae4c",accent2:"#ffe29a",icon:"🌙",title:"عيد سعيد",sub:"كل سنة وانت طيب",cd:"until",cdl:"باقي على العيد"},
@@ -128,29 +125,13 @@ function applyTheme(k, snow){
   }
 }
 
-const MIC = `<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#221800" stroke-width="2" stroke-linecap="round"><rect x="9" y="2" width="6" height="12" rx="3" fill="#221800"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4M8 22h8"/></svg>`;
-
-/* ====== التشفير ====== */
+/* ====== ضغط اللينك ====== */
 const b64 = b => {
   let s=""; const u=new Uint8Array(b);
   for(let i=0;i<u.length;i+=8192) s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));
   return btoa(s).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
 };
 const unb64 = s => Uint8Array.from(atob(s.replace(/-/g,"+").replace(/_/g,"/")), c => c.charCodeAt(0));
-/* الأرقام العربية بتتحول لإنجليزي، والتطويل بيتشال */
-function norm(s){
-  return (s||"").toLowerCase()
-    .replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d))
-    .replace(/[۰-۹]/g, d => "۰۱۲۳۴۵۶۷۸۹".indexOf(d))
-    .replace(/ـ/g,"")
-    .replace(/[\u064B-\u065F\u0670]/g,"")
-    .replace(/[أإآٱ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه")
-    .replace(/[^a-z0-9\u0600-\u06FF]/g,"");
-}
-async function getKey(pw, salt){
-  const base = await crypto.subtle.importKey("raw", enc.encode(norm(pw)), "PBKDF2", false, ["deriveKey"]);
-  return crypto.subtle.deriveKey({name:"PBKDF2", salt, iterations:100000, hash:"SHA-256"}, base, {name:"AES-GCM", length:256}, false, ["encrypt","decrypt"]);
-}
 async function pipe(stream, bytes){
   const w = stream.writable.getWriter();
   w.write(bytes).catch(()=>{}); w.close().catch(()=>{});
@@ -190,9 +171,8 @@ function showMaker(){
     <div class="card">
       <h2>اعمل لينك جديد</h2>
       ${field("المناسبة", `<select id="theme" class="fi" onchange="applyTheme(this.value)"><option value="">اختار المناسبة</option>${Object.keys(THEMES).map(k=>`<option value="${k}">${THEMES[k].n}</option>`).join("")}</select>`)}
-      ${field("اسم الشخص (الموقع هينطقه)", `<input id="person" class="fi" placeholder="مثلاً: Fox">`)}
+      ${field("اسم الشخص (هيتقال بالصوت)", `<input id="person" class="fi" placeholder="مثلاً: Fox">`)}
       ${field("صورته (هتظهر في الخلفية)", `<input id="photofile" class="fi" type="file" accept="image/*">`)}
-      ${field("الكلمة السرية", `<input id="pw" class="fi" placeholder="حروف أو أرقام">`)}
       ${field("العنوان (اختياري)", `<input id="title" class="fi">`)}
       ${field("الرسالة", `<textarea id="msg" class="fi" rows="6" placeholder="اكتب رسالتك هنا"></textarea>`)}
     </div>
@@ -214,13 +194,11 @@ function showMaker(){
 }
 
 async function make(){
-  const pw = $("pw").value, msg = $("msg").value, theme = $("theme").value;
+  const msg = $("msg").value, theme = $("theme").value;
   const res = $("result"), btn = $("go"), copy = $("copy");
   const stop = m => { res.textContent = m; res.scrollIntoView({block:"center"}); };
   if(!theme) return stop("اختار المناسبة من أول خانة فوق");
-  if(!norm(pw)) return stop("الكلمة السرية لازم يكون فيها حروف أو أرقام");
   if(!msg) return stop("اكتب الرسالة");
-  if(!window.crypto || !crypto.subtle) return stop("افتح الصفحة من لينك جيت هاب اللي بيبدأ بـ https");
   if(typeof CompressionStream === "undefined") return stop("المتصفح قديم، حدّثه وجرب تاني");
   const spUrl = $("spot").value.trim(), sp = spotifyUri(spUrl);
   if(spUrl && !sp){ res.textContent = "لينك سبوتيفاي مش مظبوط"; return; }
@@ -242,12 +220,7 @@ async function make(){
       sm: $("surpmsg").value, u: $("unlock").value
     });
     const packed = await pipe(new CompressionStream("gzip"), enc.encode(payload));
-    const salt = crypto.getRandomValues(new Uint8Array(16));
-    const iv = crypto.getRandomValues(new Uint8Array(12));
-    const ct = new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM", iv}, await getKey(pw, salt), packed));
-    const all = new Uint8Array(28 + ct.length);
-    all.set(salt, 0); all.set(iv, 16); all.set(ct, 28);
-    const link = location.href.split("#")[0] + "#" + theme + "~" + b64(all);
+    const link = location.href.split("#")[0] + "#" + theme + "~" + b64(packed);
     res.textContent = "اللينك جاهز (" + link.length + " حرف)" + (link.length > 30000 ? "\nاللينك طويل بسبب الصور، جربه الأول قبل ما تبعته" : "");
     copy.style.display = "block";
     copy.textContent = "انسخ اللينك";
@@ -290,15 +263,12 @@ function showViewer(){
       <div class="icon">${t.icon}</div>
       <h1>${t.title}</h1>
       <p>${t.sub}</p>
-      <button class="micbtn" id="mic" onclick="listen()">${MIC}</button>
-      <input id="typed" class="fi" style="text-align:center" type="password" autocomplete="off" placeholder="أو اكتب الكلمة السرية" onkeydown="if(event.key==='Enter')tryTyped()">
-      <button class="fb" onclick="tryTyped()">افتح</button>
+      <button class="fb" onclick="openIt()">افتح الهدية 🎁</button>
       <div class="cerr" id="err"></div>
     </div>`;
 }
 
-/* ====== الصوت: مرة واحدة، ببطء، بأحسن صوت متاح ====== */
-/* لازم يتنده وقت الضغطة علشان الموبايل يسمح بالصوت بعدين */
+/* ====== الصوت: بأنضف صوت موجود في الموبايل ====== */
 function unlockVoice(){
   if(!window.speechSynthesis) return;
   const u = new SpeechSynthesisUtterance(" ");
@@ -308,69 +278,34 @@ function unlockVoice(){
 }
 function loadVoices(){
   return new Promise(resolve => {
-    const have = speechSynthesis.getVoices();
-    if(have.length) return resolve(have);
-    let done = false;
-    const fin = () => { if(done) return; done = true; resolve(speechSynthesis.getVoices()); };
-    if(speechSynthesis.addEventListener) speechSynthesis.addEventListener("voiceschanged", fin, {once:true});
-    setTimeout(fin, 1500);
+    if(speechSynthesis.getVoices().length) return resolve(speechSynthesis.getVoices());
+    setTimeout(()=>resolve(speechSynthesis.getVoices()), 1000);
   });
 }
 function pickVoice(voices, lang){
-  const base = lang.slice(0,2).toLowerCase();
   const tag = v => v.lang.toLowerCase().replace("_","-");
   const score = v => {
     const n = v.name.toLowerCase();
-    let s = 0;
-    if(/natural|neural|online/.test(n)) s += 6;
-    if(/google/.test(n)) s += 4;
-    if(/premium|enhanced|siri/.test(n)) s += 4;
-    if(tag(v) === lang.toLowerCase()) s += 2;
-    if(/compact|espeak/.test(n)) s -= 4;
-    return s;
+    let p = 0;
+    if(/natural|neural|online/.test(n)) p += 6;
+    if(/premium|enhanced|siri/.test(n)) p += 5;
+    if(/google/.test(n)) p += 4;
+    if(tag(v) === lang.toLowerCase()) p += 2;
+    if(/compact|espeak|eloquence/.test(n)) p -= 6;
+    return p;
   };
-  return voices.filter(v => tag(v).startsWith(base)).sort((a,b) => score(b) - score(a))[0] || null;
+  return voices.filter(v => tag(v).startsWith(lang.slice(0,2))).sort((a,b) => score(b) - score(a))[0] || null;
 }
 async function sayName(name){
   if(!name || !window.speechSynthesis) return;
-  try{
-    const ar = /[\u0600-\u06FF]/.test(name);
-    const lang = ar ? "ar-EG" : "en-US";
-    const v = pickVoice(await loadVoices(), lang);
-    const u = new SpeechSynthesisUtterance((ar ? "هالو " : "Hello ") + name);
-    if(v){ u.voice = v; u.lang = v.lang; } else u.lang = lang;
-    u.volume = 1; u.rate = .7; u.pitch = 1;
-    speechSynthesis.cancel();
-    speechSynthesis.speak(u);
-  }catch(e){}
-}
-
-async function tryTyped(){
-  unlockVoice();
-  if(!await openIt($("typed").value)) $("err").textContent = "الكلمة غلط";
-}
-
-function listen(){
-  unlockVoice();
-  const err = $("err"), mic = $("mic");
-  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if(!SR){ err.textContent = "المايك مش شغال، اكتب الكلمة"; return; }
-  const r = new SR();
-  r.lang = "ar-EG"; r.maxAlternatives = 5;
-  mic.classList.add("on");
-  err.textContent = "سامعك...";
-  let got = false;
-  r.onresult = async e => {
-    got = true;
-    for(const alt of e.results[0]) if(await openIt(alt.transcript)) return;
-    err.textContent = "مش هي، حاول تاني أو اكتبها";
-  };
-  r.onerror = () => { got = true; err.textContent = "المايك مش شغال، اكتب الكلمة"; };
-  r.onend = () => {
-    mic.classList.remove("on");
-    if(!got) err.textContent = "مسمعتش، حاول تاني أو اكتبها";
-  };
-  try{ r.start(); }catch(e){ err.textContent = "المايك مش شغال، اكتب الكلمة"; }
+  const ar = /[\u0600-\u06FF]/.test(name);
+  const lang = ar ? "ar-EG" : "en-US";
+  const v = pickVoice(await loadVoices(), lang);
+  const u = new SpeechSynthesisUtterance((ar ? "هالو، " : "Hello, ") + name);
+  if(v){ u.voice = v; u.lang = v.lang; } else u.lang = lang;
+  u.rate = .75; u.pitch = 1.05; u.volume = 1;
+  speechSynthesis.cancel();
+  speechSynthesis.speak(u);
 }
 
 /* ====== بناء الصفحة ====== */
@@ -409,7 +344,6 @@ function build(d){
   if(d.pn || d.ph){
     const hello = mk("div","hello");
     if(!d.ph) hello.style.minHeight = "0";
-    if(d.pn) hello.append(mk("strong","", (/[\u0600-\u06FF]/.test(d.pn) ? "هالو " : "Hello ") + d.pn));
     page.append(hello);
   }
   const hero = mk("div","hero"); hero.style.marginTop = "24px";
@@ -456,25 +390,20 @@ function build(d){
   }
 }
 
-async function openIt(pw){
-  if(opening) return true;
-  if(!window.crypto || !crypto.subtle || typeof DecompressionStream === "undefined"){
-    $("err").textContent = "المتصفح ده مش مناسب، حدّثه أو افتح اللينك من كروم أو سفاري"; return true;
-  }
-  let all;
-  try{ all = unb64(BLOB); }catch(e){ all = null; }
-  if(!all || all.length < 44){ $("err").textContent = "اللينك مقطوع، ابعته تاني"; return true; }
+async function openIt(){
+  if(opening) return;
+  unlockVoice();
+  if(typeof DecompressionStream === "undefined"){ $("err").textContent = "المتصفح قديم، حدّثه وافتح اللينك تاني"; return; }
   let d;
   try{
-    const plain = await crypto.subtle.decrypt({name:"AES-GCM", iv:all.slice(16,28)}, await getKey(pw, all.slice(0,16)), all.slice(28));
-    d = JSON.parse(dec.decode(await pipe(new DecompressionStream("gzip"), new Uint8Array(plain))));
-  }catch(e){ return false; }
+    d = JSON.parse(dec.decode(await pipe(new DecompressionStream("gzip"), unb64(BLOB))));
+  }catch(e){ $("err").textContent = "اللينك مقطوع، ابعته تاني"; return; }
 
   if(d.u && Date.now() < new Date(d.u).getTime()){
     $("err").textContent = "لسه بدري، بيفتح يوم " + new Date(d.u).toLocaleString("ar-EG");
-    return true;
+    return;
   }
-  if(opening) return true;
+  if(opening) return;
   opening = true;
 
   const intro = $("intro");
@@ -489,7 +418,6 @@ async function openIt(pw){
   }, 1700);
   setTimeout(()=>{ intro.classList.add("out"); sayName(d.pn); }, 2400);
   setTimeout(()=>{ intro.style.display = "none"; }, 3400);
-  return true;
 }
 
 location.hash.length > 1 ? showViewer() : showMaker();
