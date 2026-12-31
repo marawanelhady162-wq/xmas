@@ -60,8 +60,10 @@ make = async function(){
     for(const f of $("img").files) im.push({d: await upload(f), c: caps[im.length]||""});
     syncDates();
     const tl = $("tl").value.split("\n").map(l=>l.split("|").map(x=>x.trim())).filter(a=>a[0]||a[1]).map(a=>({d:a[0], t:a[1]||""}));
+    const tr = [];
+    for(const f of (window.martovaTreeFiles ? window.martovaTreeFiles() : [])) tr.push(await upload(f));
     let data = {
-      pn: $("person").value.trim(), ph, t: $("title").value, m: msg, im, s: sp, yt,
+      pn: $("person").value.trim(), ph, t: $("title").value, m: msg, im, tr, s: sp, yt,
       st: Number($("start").value)||0, tt, dt: $("date").value, sp: $("surp").value,
       sm: $("surpmsg").value, u: $("unlock").value, tl
     };
@@ -120,22 +122,6 @@ openIt = async function(){
   if(await loadGift()) return openOld();
 };
 if(location.hash.length > 1) loadGift();
-
-/* أغنية يوتيوب: من الثانية اللي اخترتها */
-const buildOld = build;
-build = function(d){
-  buildOld(d);
-  if(!d.yt || !/^[A-Za-z0-9_-]{11}$/.test(d.yt)) return;
-  const start = Math.max(0, d.st || 0);
-  const box = mk("div", "embed");
-  const f = document.createElement("iframe");
-  f.src = "https://www.youtube.com/embed/" + d.yt + "?start=" + start + "&end=" + (start + SONG_SECONDS) + "&autoplay=1&playsinline=1&rel=0&modestbranding=1";
-  f.allow = "autoplay; encrypted-media; fullscreen";
-  f.style.height = "220px";
-  box.append(f);
-  const ref = (page.querySelector(".embed.tt") || {}).previousSibling || page.querySelector("button.fb");
-  page.insertBefore(box, ref || null);
-};
 
 /* صوت أنثوي أبطأ وأنضف */
 function pickBest(voices, lang){
