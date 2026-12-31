@@ -1002,6 +1002,8 @@ window.martovaSong = d => {
 (async () => {
   try{
     if(location.hash.length < 2 || !BLOB) return;
+    /* اللينك القصير: هات الهدية من قاعدة البيانات الأول (gift.js) */
+    if(typeof loadGift === "function" && !(await loadGift())) return;
     const bytes = unb64(BLOB);
     if(isLocked(bytes)) return;
     const d = JSON.parse(dec.decode(await pipe(new DecompressionStream("gzip"), bytes)));
