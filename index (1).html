@@ -637,6 +637,23 @@ function stackOf(items){
   return wrap;
 }
 
+/* صور متوزعة وثابتة */
+function scatterOf(items){
+  const box = mk("div");
+  const spots = [[50,0,6],[1,40,-7],[2,122,-4],[50,104,5]];
+  const pos = items.map((x,i) => { const s = spots[i%4]; return [items.length === 1 ? 20 : s[0], s[1] + Math.floor(i/4)*196, s[2]]; });
+  const H = Math.max(...pos.map(p => p[1])) + (items.length === 1 ? 82 : 70);
+  box.style.aspectRatio = "100 / " + H;
+  items.forEach((x,i) => {
+    const fig = mk("figure"), im = mk("img"); im.src = x.d; im.alt = x.c || "";
+    fig.append(im); if(x.c) fig.append(mk("figcaption","",x.c));
+    const [l,t,r] = pos[i];
+    fig.style.cssText = `left:${l}%;top:${t/H*100}%;width:${items.length === 1 ? 60 : 48}%;rotate:${r}deg`;
+    box.append(fig);
+  });
+  return box;
+}
+
 function openReader(text){
   const r = $("reader");
   if(!r.querySelector(".fc")) floral(r);
@@ -673,7 +690,7 @@ function build(d){
 
   if(d.im && d.im.length){
     page.append(mk("div","pics-title rv","MY FAV PICS OF YOU"));
-    const album = stackOf(d.im); album.className = "album rv"; page.append(album);
+    const album = scatterOf(d.im); album.className = "scatter rv"; page.append(album);
   }
   if(d.dt){
     const sec = mk("div","xmas rv");
@@ -822,6 +839,10 @@ body.letter #page{padding-left:clamp(32px,10vw,54px);padding-right:clamp(32px,10
 .album .sc{padding:9px 9px 34px;border-radius:3px;background:#fdfbf6}
 .album .sc img{border-radius:0}
 .album .cnt{margin-top:30px}
+.scatter{position:relative;width:100%;margin-top:26px}
+.scatter figure{position:absolute;margin:0;padding:7px 7px 9px;background:#fdfbf6;box-shadow:0 10px 24px rgba(0,0,0,.35)}
+.scatter img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover}
+.scatter figcaption{position:absolute;left:0;right:0;bottom:14px;text-align:center;font-size:13px;color:#fff;text-shadow:0 1px 4px #000}
 /* العداد الخشب */
 .xmas{position:relative;margin:44px calc(-1 * clamp(6px,2vw,12px)) 0;padding:30px 8px 26px;border-radius:22px;background:#57181b;text-align:center;overflow:hidden}
 .xmas-title{font-weight:900;font-size:28px;color:#f7ead0}
@@ -894,25 +915,10 @@ function thumbs(){
     d.append(im, x); box.append(d);
   });
 }
+/* خانة واحدة للصور */
 function addFields(){
-  const go = q("go");
-  if(!go || q("mx-card")) return;
-  const card = el("div", "card"); card.id = "mx-card";
-  card.innerHTML = `<h2>📸 صور الألبوم</h2>
-    <label class="lb">اختار لحد ${MAX} صور من جهازك</label>
-    <input id="mx-files" class="fi" type="file" accept="image/*" multiple>
-    <div id="mx-thumbs" class="mx-thumbs"></div>
-`;
-  go.before(card);
-  q("mx-files").onchange = e => {
-    for(const file of [...e.target.files]){
-      if(treePics.length >= MAX) break;
-      treePics.push({file, url: URL.createObjectURL(file)});
-    }
-    e.target.value = "";
-    thumbs();
-  };
-  thumbs();
+  const img = q("img");
+  if(img && img.type === "file") img.previousElementSibling.textContent = "الصور (لحد 6، اختارهم مع بعض)";
 }
 
 const oldMaker = window.showMaker;
