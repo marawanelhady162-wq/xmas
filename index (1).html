@@ -214,7 +214,7 @@ function setScene(k, inside){
   sc.className = "th-" + (k || "home");
   let h = inside ? `<div class="beam"></div><div class="beam"></div><div class="beam"></div>` : "";
   const hat = !k || k === "christmas" || k === "newyear";
-  let top = `<div class="word">${[..."MARTOVA"].map((c,i)=>`<i style="animation-delay:${i*.18}s">${c}${i===0 && hat ? HAT : ""}</i>`).join("")}${inside && hat && k ? `<span class="mini">${SANTA}</span>` : ""}</div>`;
+  let top = `<div class="word">${[..."MARTOVA"].map((c,i)=>`<i style="animation-delay:${i*.18}s">${c}${i===0 && hat ? HAT : ""}</i>`).join("")}</div>`;
   if(inside && k === "christmas") top += `<div class="lights">${Array.from({length:14},(_,i)=>`<b style="color:${["#ff5a5a","#ffd96a","#6fe39a","#7ecbff"][i%4]};animation-delay:-${(i%5)*.3}s"></b>`).join("")}</div>`;
   $("top").innerHTML = top;
   if(inside && k === "christmas"){
@@ -770,6 +770,7 @@ body:has(.kid) #cover{padding-top:168px}
 (() => {
 const MAX = 6;
 let treePics = [];
+window.martovaTreeFiles = () => treePics.map(x => x.file);
 const q = id => document.getElementById(id);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if(cls) e.className = cls; if(text != null) e.textContent = text; return e; };
 const ytId = u => {
@@ -791,39 +792,22 @@ document.head.insertAdjacentHTML("beforeend", `<style>
 body:has(#mx-lights) .brand,body:has(#mx-lights) .year{top:24px}
 #mx-garland{position:absolute;left:0;width:100%;z-index:3;pointer-events:none}
 #mx-garland .orn{display:flex!important;margin:0;padding:0 4px}
-#mx-player{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);width:min(380px,92vw);z-index:90;display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:40px;background:rgba(12,13,20,.92);border:1px solid var(--accent);box-shadow:0 10px 30px #0009;direction:ltr}
-#mx-player button{flex:0 0 46px;height:46px;border:0;border-radius:50%;cursor:pointer;font-size:18px;color:#221800;background:linear-gradient(135deg,var(--accent),var(--accent2))}
-.mx-mid{flex:1;min-width:0}
-.mx-eq{display:flex;align-items:flex-end;gap:3px;height:22px}
-.mx-eq i{flex:1;height:100%;border-radius:2px;background:var(--accent2);transform-origin:bottom;transform:scaleY(.2)}
-.mx-on .mx-eq i{animation:mxEq .7s ease-in-out infinite alternate}
-@keyframes mxEq{from{transform:scaleY(.2)}to{transform:scaleY(1)}}
-.mx-bar{height:4px;margin-top:6px;border-radius:4px;background:#fff3;overflow:hidden}
-.mx-bar span{display:block;height:100%;width:0;background:var(--accent)}
+#mx-player{position:fixed;left:14px;bottom:14px;z-index:90;width:92px;height:92px;direction:ltr}
+#mx-player button{position:relative;width:100%;height:100%;padding:0;border:2px solid var(--accent);border-radius:50%;cursor:pointer;box-shadow:0 10px 26px #000b;background:repeating-radial-gradient(circle,#17171c 0 2px,#2c2c34 3px 4px)}
+#mx-player button::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(transparent 0 40deg,#fff3 60deg,transparent 80deg 220deg,#fff3 240deg,transparent 260deg);animation:mxSpin 2.4s linear infinite paused}
+#mx-player span{position:absolute;inset:28px;display:grid;place-items:center;border-radius:50%;font-size:13px;color:#221800;background:linear-gradient(135deg,var(--accent),var(--accent2))}
+#mx-player.mx-on button::before{animation-play-state:running}
+@keyframes mxSpin{to{transform:rotate(360deg)}}
 #mx-yt{position:fixed;left:-9999px;top:0;width:200px;height:200px;opacity:0;pointer-events:none}
 </style>`);
 
 /* ====== خانات صفحة صنع الرسالة ====== */
-function shrink(file){
-  return new Promise((ok, no) => {
-    const url = URL.createObjectURL(file), im = new Image();
-    im.onload = () => {
-      const k = Math.min(1, 320 / Math.max(im.width, im.height));
-      const c = el("canvas"); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
-      c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
-      URL.revokeObjectURL(url);
-      ok(c.toDataURL("image/jpeg", .6));
-    };
-    im.onerror = () => { URL.revokeObjectURL(url); no(new Error(file.name)); };
-    im.src = url;
-  });
-}
 function thumbs(){
   const box = q("mx-thumbs");
   box.innerHTML = "";
-  treePics.forEach((src, i) => {
+  treePics.forEach((pic, i) => {
     const d = el("div"), im = el("img"), x = el("button", "", "×");
-    im.src = src; x.type = "button";
+    im.src = pic.url; x.type = "button";
     x.onclick = () => { treePics.splice(i, 1); thumbs(); };
     d.append(im, x); box.append(d);
   });
@@ -836,15 +820,12 @@ function addFields(){
     <label class="lb">اختار لحد ${MAX} صور من جهازك</label>
     <input id="mx-files" class="fi" type="file" accept="image/*" multiple>
     <div id="mx-thumbs" class="mx-thumbs"></div>
-    <h2 style="margin-top:22px">🎵 الأغنية</h2>
-    <label class="lb">لينك يوتيوب (بتبدأ من "الثانية رقم" اللي فوق)</label>
-    <input id="mx-song" class="fi" dir="ltr" placeholder="https://youtu.be/...">`;
+`;
   go.before(card);
-  q("mx-files").onchange = async e => {
-    for(const f of [...e.target.files]){
+  q("mx-files").onchange = e => {
+    for(const file of [...e.target.files]){
       if(treePics.length >= MAX) break;
-      try{ treePics.push(await shrink(f)); }
-      catch(err){ alert("مش عارف أقرا الصورة " + err.message); }
+      treePics.push({file, url: URL.createObjectURL(file)});
     }
     e.target.value = "";
     thumbs();
@@ -852,23 +833,6 @@ function addFields(){
   thumbs();
 }
 
-/* إضافة الصور والأغنية للرسالة وقت الضغط */
-const oldPipe = window.pipe;
-window.pipe = (stream, bytes) => {
-  if(typeof CompressionStream !== "undefined" && stream instanceof CompressionStream && q("mx-card")){
-    const d = JSON.parse(new TextDecoder().decode(bytes));
-    d.tr = treePics.slice(0, MAX);
-    d.yt = ytId(q("mx-song").value.trim());
-    bytes = new TextEncoder().encode(JSON.stringify(d));
-  }
-  return oldPipe(stream, bytes);
-};
-const oldMake = window.make;
-window.make = (...a) => {
-  const v = q("mx-song") ? q("mx-song").value.trim() : "";
-  if(v && !ytId(v)){ q("result").textContent = "لينك يوتيوب مش مظبوط"; return; }
-  return oldMake(...a);
-};
 const oldMaker = window.showMaker;
 window.showMaker = (...a) => { const r = oldMaker(...a); addFields(); return r; };
 
@@ -910,7 +874,7 @@ function decorate(){
 function player(id, start){
   if(q("mx-player")) return;
   const bar = el("div"); bar.id = "mx-player";
-  bar.innerHTML = `<button type="button" aria-label="تشغيل">▶</button><div class="mx-mid"><div class="mx-eq">${Array.from({length:22}, (_, i) => `<i style="animation-delay:-${(i * 7 % 10) / 10}s"></i>`).join("")}</div><div class="mx-bar"><span></span></div></div>`;
+  bar.innerHTML = `<button type="button" aria-label="تشغيل الأغنية"><span>▶</span></button>`;
   const holder = el("div"); holder.id = "mx-yt"; holder.append(el("div"));
   document.body.append(holder, bar);
   const btn = bar.querySelector("button");
@@ -918,22 +882,19 @@ function player(id, start){
   const create = () => {
     p = new YT.Player(holder.firstChild, {
       videoId: id, width: 200, height: 200,
-      playerVars: {autoplay: 1, start, playsinline: 1, controls: 0},
+      playerVars: {autoplay: 1, start, end: start + SONG_SECONDS, playsinline: 1, controls: 0},
       events: {
         onReady: () => { ready = true; p.playVideo(); },
         onStateChange: e => {
           const on = e.data === YT.PlayerState.PLAYING;
           bar.classList.toggle("mx-on", on);
-          btn.textContent = on ? "❚❚" : "▶";
+          btn.firstChild.textContent = on ? "❚❚" : "▶";
         },
-        onError: () => { bar.textContent = "الأغنية دي مش بتشتغل بره يوتيوب"; bar.style.direction = "rtl"; }
+        onError: () => { btn.firstChild.textContent = "✕"; alert("الأغنية دي مش بتشتغل بره يوتيوب"); }
       }
     });
   };
   btn.onclick = () => { if(ready) bar.classList.contains("mx-on") ? p.pauseVideo() : p.playVideo(); };
-  setInterval(() => {
-    if(ready && p.getDuration()) bar.querySelector(".mx-bar span").style.width = (p.getCurrentTime() / p.getDuration() * 100) + "%";
-  }, 500);
   if(window.YT && YT.Player) create();
   else {
     window.onYouTubeIframeAPIReady = create;
@@ -944,7 +905,7 @@ function player(id, start){
 /* ====== صفحة المستلم ====== */
 const oldBuild = window.build;
 window.build = d => {
-  const tree = Array.isArray(d.tr) ? d.tr.filter(x => /^data:image\/jpeg;base64,/.test(x)).slice(0, MAX) : [];
+  const tree = Array.isArray(d.tr) ? d.tr.filter(x => /^https:\/\/ixwaskiuamqphcxeokmk\.supabase\.co\//.test(x)).slice(0, MAX) : [];
   oldBuild(tree.length ? {...d, im: []} : d);
   const page = q("page");
   if(tree.length){
