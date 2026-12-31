@@ -927,6 +927,52 @@ window.build = d => {
 addFields();
 window.addEventListener("load", addFields);
 })();
+
+/* الباسورد = تاريخ أول يوم اتعرفنا فيه */
+(() => {
+  document.head.insertAdjacentHTML("beforeend", `<style>
+#mx-pin{width:100%;max-width:280px;margin:0 auto 10px;text-align:center}
+#mx-pin .t{font-weight:700}#mx-pin small{display:block;opacity:.7;font-weight:400}
+#mx-pin .s{margin:8px 0;font-size:24px;font-weight:700;color:var(--accent2);letter-spacing:2px}
+#mx-pin .k{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;justify-items:center}
+#mx-pin .k button{width:48px;height:48px;border-radius:50%;border:1px solid var(--accent);background:#0006;color:#fff;font-size:22px;cursor:pointer;touch-action:manipulation}
+#mx-pin .k button:active{background:var(--accent);color:#221800}
+#mx-pin .alt{background:none;border:0;color:inherit;opacity:.6;text-decoration:underline;margin-top:8px;cursor:pointer}
+</style>`);
+  const fix = () => {
+    const make = document.getElementById("pass");
+    if(make && !make.dataset.mx){
+      make.dataset.mx = 1; make.type = "date";
+      const lb = make.previousElementSibling;
+      if(lb) lb.textContent = "الباسورد: تاريخ تعارفنا (اختياري)";
+    }
+    const pw = document.getElementById("pw");
+    if(pw && !pw.dataset.mx){
+      pw.dataset.mx = 1; pw.type = "hidden"; pw.value = "";
+      const box = document.createElement("div");
+      box.id = "mx-pin"; box.dir = "ltr";
+      box.innerHTML = `<div class="t" dir="rtl">💕 اكتب تاريخ أول يوم اتعرفنا فيه<small>اليوم / الشهر / السنة</small></div><div class="s"></div><div class="k">${[1,2,3,4,5,6,7,8,9,"C",0,"⌫"].map(k => `<button type="button" data-k="${k}">${k}</button>`).join("")}</div><button type="button" class="alt">الباسورد مش تاريخ؟</button>`;
+      let n = "";
+      const show = () => {
+        const t = (n + "––––––––").slice(0, 8);
+        box.querySelector(".s").textContent = t.slice(0,2) + " / " + t.slice(2,4) + " / " + t.slice(4);
+        pw.value = n.length === 8 ? n.slice(4) + "-" + n.slice(2,4) + "-" + n.slice(0,2) : "";
+      };
+      box.querySelectorAll(".k button").forEach(btn => btn.onclick = () => {
+        const k = btn.dataset.k;
+        if(k === "C") n = "";
+        else if(k === "⌫") n = n.slice(0, -1);
+        else if(n.length < 8) n += k;
+        show();
+      });
+      box.querySelector(".alt").onclick = () => { box.remove(); pw.type = "password"; pw.value = ""; pw.placeholder = "اكتب الباسورد"; pw.focus(); };
+      show();
+      pw.before(box);
+    }
+  };
+  new MutationObserver(fix).observe(document.body, {childList: true, subtree: true});
+  fix();
+})();
 </script>
 </body>
 </html>
